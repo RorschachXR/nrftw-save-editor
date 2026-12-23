@@ -6,19 +6,53 @@
         getScriptTypes,
         getAssetByGuid,
         getEquipmentTargetByGuid,
+        getLocalizedAssetName,
+        getLocalizedModifierEffect,
+        getLocalizedModifierTitle,
         getModifierDetailByGuid,
         getPreexistingModifiersForAsset,
         getSiteUrl,
         type CatalogRow,
         type AssetDetail,
     } from "./catalog";
+    import { getAssetPlaceholderIcon, getAssetTypeLabel, getRarityLabel } from "./inventory-assets";
+    import {
+        ARMOR_WEIGHT_FILTERS,
+        SUB_FILTERS,
+        getChipLabel,
+        matchesItemSubFilter,
+        type ItemCategory,
+    } from "./item-filters";
+    import { getEnchantTierLabel, locale, t, type MessageKey } from "./i18n";
+    import ItemStatsCard from "./ItemStatsCard.svelte";
+    import Icons from "./Icons.svelte";
+
+    type CatalogCategory = Exclude<ItemCategory, "equipped">;
+
+    const CATEGORY_CHIPS: Array<{ id: CatalogCategory; labelKey: MessageKey }> = [
+        { id: "all", labelKey: "filterAll" },
+        { id: "weapon", labelKey: "filterWeapon" },
+        { id: "armor", labelKey: "filterArmor" },
+        { id: "ring", labelKey: "filterRing" },
+        { id: "rune", labelKey: "filterRune" },
+        { id: "gem", labelKey: "filterGem" },
+        { id: "consumable", labelKey: "filterConsumable" },
+        { id: "material", labelKey: "filterMaterial" },
+        { id: "house", labelKey: "filterHouse" },
+        { id: "recipe", labelKey: "filterRecipe" },
+        { id: "enchantment", labelKey: "filterEnchantment" },
+    ];
 
     let query = "";
     let selectedType = "";
+    let activeCategory: CatalogCategory = "all";
+    let activeSubFilter = "all";
+    let activeArmorWeight = "all";
+    let rarityFilter = -1;
     let scriptTypes: string[] = [];
     let results: CatalogRow[] = [];
     let currentPage = 0;
-    const pageSize = 25;
+    const pageSize = 30;
     let catalogLoading = false;
     let catalogReady = false;
     let searching = false;
@@ -27,6 +61,14 @@
 
     $: pagedResults = results.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
     $: totalPages = Math.ceil(results.length / pageSize);
+    $: activeSubOptions = selectedType ? [] : (SUB_FILTERS[activeCategory] ?? []);
+    $: hasActiveFilters =
+        query.trim() !== "" ||
+        selectedType !== "" ||
+        activeCategory !== "all" ||
+        activeSubFilter !== "all" ||
+        activeArmorWeight !== "all" ||
+        rarityFilter !== -1;
 
     let selectedAsset: AssetDetail | null = null;
     let assetLoading = false;
@@ -47,7 +89,7 @@
                     catalogReady = true;
                     scriptTypes = getScriptTypes();
                 } catch (e) {
-                    error = `Failed to load catalog: ${e}`;
+                    error = String(e);
                 } finally {
                     catalogLoading = false;
                 }
@@ -56,7 +98,6 @@
         return _catalogPromise;
     }
 
-    // Lazy load catalog on component mount
     void ensureCatalog();
 
     async function openDetail(guid: string) {
@@ -80,15 +121,19 @@
         }
     }
 
-    // React to catalogTarget store (GUID navigation from tree)
     $: if ($catalogTarget !== null) {
-        openDetail($catalogTarget);
+        void openDetail($catalogTarget);
         catalogTarget.set(null);
     }
 
     function doSearch(q: string, type: string) {
         if (!catalogReady) return;
-        if (!q.trim() && !type) {
+        const hasAnyFilter =
+            Boolean(q.trim()) ||
+            Boolean(type) ||
+            activeCategory !== "all" ||
+            rarityFilter !== -1;
+        if (!hasAnyFilter) {
             results = [];
             currentPage = 0;
             return;
@@ -96,7 +141,17 @@
         searching = true;
         error = "";
         try {
-            results = searchCatalog(q.trim(), 500, type);
+            const raw = searchCatalog(q.trim(), 2600, type);
+            results = raw.filter((row) => {
+                if (rarityFilter !== -1 && row.defaultRarity !== rarityFilter) return false;
+                if (type) return true;
+                return matchesItemSubFilter(
+                    { scriptType: row.scriptType, subtype: row.subtype, handling: row.handling },
+                    activeCategory,
+                    activeSubFilter,
+                    activeArmorWeight,
+                );
+            });
             currentPage = 0;
         } catch (e) {
             error = String(e);
@@ -107,12 +162,35 @@
 
     function onInput() {
         clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => doSearch(query, selectedType), 300);
+        debounceTimer = setTimeout(() => doSearch(query, selectedType), 220);
     }
 
     function onTypeChange() {
         clearTimeout(debounceTimer);
+        if (selectedType) {
+            activeCategory = "all";
+            activeSubFilter = "all";
+            activeArmorWeight = "all";
+        }
         doSearch(query, selectedType);
+    }
+
+    function selectCategory(cat: CatalogCategory) {
+        selectedType = "";
+        activeCategory = cat;
+        activeSubFilter = "all";
+        activeArmorWeight = "all";
+        doSearch(query, "");
+    }
+
+    function clearFilters() {
+        query = "";
+        selectedType = "";
+        activeCategory = "all";
+        activeSubFilter = "all";
+        activeArmorWeight = "all";
+        rarityFilter = -1;
+        doSearch("", "");
     }
 
     function isObject(v: unknown): v is Record<string, unknown> {
@@ -123,212 +201,258 @@
 <div class="catalog" class:has-detail={selectedAsset !== null || assetLoading}>
     <div class="main-pane">
         <div class="search-bar">
-            <input
-                class="search-input"
-                type="text"
-                bind:value={query}
-                on:input={onInput}
-                placeholder="Search by name or display name…"
-                disabled={!catalogReady && !catalogLoading}
-            />
+            <div class="search-input-wrap">
+                <Icons name="search" size={14} className="search-ico" />
+                <input
+                    class="search-input"
+                    type="text"
+                    bind:value={query}
+                    on:input={onInput}
+                    placeholder={$t("catalogSearchPlaceholder")}
+                    disabled={!catalogReady && !catalogLoading}
+                />
+            </div>
+            <select
+                class="type-select"
+                bind:value={rarityFilter}
+                on:change={() => doSearch(query, selectedType)}
+                disabled={!catalogReady}
+                aria-label={$t("rarityLabel")}
+            >
+                <option value={-1}>{$t("rarityAll")}</option>
+                <option value={0}>{getRarityLabel(0, $locale)}</option>
+                <option value={1}>{getRarityLabel(1, $locale)}</option>
+                <option value={2}>{getRarityLabel(2, $locale)}</option>
+                <option value={3}>{getRarityLabel(3, $locale)}</option>
+            </select>
             <select
                 class="type-select"
                 bind:value={selectedType}
                 on:change={onTypeChange}
                 disabled={!catalogReady || scriptTypes.length === 0}
             >
-                <option value="">All types</option>
-                {#each scriptTypes as t}
-                    <option value={t}>{t}</option>
+                <option value="">{$t("catalogAllTypes")}</option>
+                {#each scriptTypes as st}
+                    <option value={st}>{getAssetTypeLabel(st, $locale)}</option>
                 {/each}
             </select>
-            {#if searching}
-                <span class="spin">⟳</span>
-            {/if}
         </div>
 
+        {#if catalogReady}
+            <div class="chip-row">
+                {#each CATEGORY_CHIPS as chip (chip.id)}
+                    <button
+                        class="filter-chip"
+                        class:active={activeCategory === chip.id && !selectedType}
+                        on:click={() => selectCategory(chip.id)}
+                    >
+                        {$t(chip.labelKey)}
+                    </button>
+                {/each}
+                {#if hasActiveFilters}
+                    <button class="clear-chip" on:click={clearFilters}>
+                        <Icons name="close" size={11} />
+                        <span>{$t("clearFilters")}</span>
+                    </button>
+                {/if}
+                {#if results.length > 0}
+                    <span class="match-count tabular">{$t("catalogTotal", { n: results.length })}</span>
+                {/if}
+            </div>
+            {#if activeSubOptions.length > 0}
+                <div class="sub-chip-row">
+                    {#each activeSubOptions as opt (opt.id)}
+                        <button
+                            class="sub-chip"
+                            class:active={activeSubFilter === opt.id}
+                            on:click={() => { activeSubFilter = opt.id; doSearch(query, ""); }}
+                        >
+                            {getChipLabel(opt, $locale)}
+                        </button>
+                    {/each}
+                    {#if activeCategory === "armor"}
+                        <span class="sub-sep" aria-hidden="true">|</span>
+                        {#each ARMOR_WEIGHT_FILTERS as opt (opt.id)}
+                            <button
+                                class="sub-chip"
+                                class:active={activeArmorWeight === opt.id}
+                                on:click={() => { activeArmorWeight = opt.id; doSearch(query, ""); }}
+                            >
+                                {getChipLabel(opt, $locale)}
+                            </button>
+                        {/each}
+                    {/if}
+                </div>
+            {/if}
+        {/if}
+
         {#if catalogLoading}
-            <div class="status">Loading catalog.db (~23 MB)…</div>
+            <div class="status">{$t("catalogLoading")}</div>
         {:else if error}
             <div class="error">{error}</div>
         {:else if !catalogReady}
-            <div class="status">Catalog not available.</div>
+            <div class="status">{$t("catalogNoResults")}</div>
         {:else if (query || selectedType) && results.length === 0 && !searching}
-            <div class="status">No results.</div>
+            <div class="status">{$t("catalogNoResults")}</div>
         {:else if results.length > 0}
-            <table class="results">
-                <thead>
-                    <tr>
-                        <th class="icon-th"></th>
-                        <th>GUID</th>
-                        <th>Name</th>
-                        <th>Display Name</th>
-                        <th>Type</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {#each pagedResults as row (row.guid)}
-                        <tr
-                            class:selected={selectedAsset?.guid === row.guid}
-                            on:click={() => openDetail(row.guid)}
-                        >
-                            <td class="icon-td">
-                                {#if row.icon}
-                                    <img
-                                        class="item-icon"
-                                        src={row.icon}
-                                        alt={row.displayName}
-                                    />
-                                {/if}
-                            </td>
-                            <td class="mono">{row.guid}</td>
-                            <td class="mono name-col">{row.name}</td>
-                            <td>{row.displayName}</td>
-                            <td class="type-col">{row.scriptType ?? ""}</td>
+            <div class="table-wrap">
+                <table class="results">
+                    <thead>
+                        <tr>
+                            <th class="icon-th"></th>
+                            <th>{$t("catalogColNameZh")}</th>
+                            <th>{$t("catalogColNameEn")}</th>
+                            <th>{$t("catalogColType")}</th>
+                            <th>{$t("catalogColGuid")}</th>
                         </tr>
-                    {/each}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {#each pagedResults as row (row.guid)}
+                            <tr
+                                class:selected={selectedAsset?.guid === row.guid}
+                                on:click={() => openDetail(row.guid)}
+                            >
+                                <td class="icon-td">
+                                    {#if row.icon}
+                                        <img class="item-icon" src={row.icon} alt={row.displayName} loading="lazy" />
+                                    {:else}
+                                        <span class="placeholder-icon">
+                                            <Icons name={getAssetPlaceholderIcon(row.scriptType)} size={20} strokeWidth={1.5} />
+                                        </span>
+                                    {/if}
+                                </td>
+                                <td class="zh-col">{row.displayNameZh || "—"}</td>
+                                <td class="en-col">{row.displayName || row.name}</td>
+                                <td class="type-col">
+                                    <span class="type-pill">{getAssetTypeLabel(row.scriptType, $locale)}</span>
+                                </td>
+                                <td class="mono guid-col tabular">{row.guid}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            </div>
+
             {#if totalPages > 1}
                 <div class="pagination">
                     <button
                         class="page-btn"
                         disabled={currentPage === 0}
-                        on:click={() => (currentPage -= 1)}>‹ Prev</button
+                        on:click={() => (currentPage -= 1)}
                     >
-                    <span class="page-info"
-                        >{currentPage + 1} / {totalPages} ({results.length} results)</span
-                    >
+                        {$t("catalogPrev")}
+                    </button>
+                    <span class="page-info tabular">
+                        {currentPage + 1} / {totalPages} · {$t("catalogTotal", { n: results.length })}
+                    </span>
                     <button
                         class="page-btn"
                         disabled={currentPage >= totalPages - 1}
-                        on:click={() => (currentPage += 1)}>Next ›</button
+                        on:click={() => (currentPage += 1)}
                     >
+                        {$t("catalogNext")}
+                    </button>
                 </div>
             {/if}
-        {:else if catalogReady && !query && !selectedType}
-            <div class="status hint">
-                Type to search, or pick a type to browse.
-            </div>
+        {:else}
+            <div class="status">{$t("catalogEmptyHint")}</div>
         {/if}
     </div>
 
     {#if assetLoading}
-        <div class="detail-pane">
-            <div class="detail-loading">Loading…</div>
-        </div>
+        <aside class="detail-pane">
+            <div class="detail-loading">{$t("bootLoading")}</div>
+        </aside>
     {:else if selectedAsset}
-        <div class="detail-pane">
+        <aside class="detail-pane">
             <div class="detail-header">
                 {#if selectedAsset.icon}
-                    <img
-                        class="detail-icon"
-                        src={selectedAsset.icon}
-                        alt={selectedAsset.displayName}
-                    />
+                    <img class="detail-icon" src={selectedAsset.icon} alt={selectedAsset.displayName} />
+                {:else}
+                    <div class="detail-icon-fallback">
+                        <Icons name={getAssetPlaceholderIcon(selectedAsset.scriptType)} size={26} />
+                    </div>
                 {/if}
                 <div class="detail-title">
                     <h2 class="detail-name">
-                        {selectedAsset.displayName || selectedAsset.name}
+                        {getLocalizedAssetName(selectedAsset, $locale)}
                     </h2>
+                    {#if selectedAsset.displayNameZh && selectedAsset.displayName}
+                        <div class="detail-sub">{selectedAsset.displayName}</div>
+                    {/if}
                     {#if selectedAsset.scriptType}
-                        <span class="detail-type-badge"
-                            >{selectedAsset.scriptType}</span
-                        >
+                        <span class="detail-type-badge">
+                            {getAssetTypeLabel(selectedAsset.scriptType, $locale)}
+                        </span>
                     {/if}
                 </div>
-                <button
-                    class="close-btn"
-                    on:click={() => (selectedAsset = null)}
-                    title="Close">×</button
-                >
+                <button class="close-btn" on:click={() => (selectedAsset = null)} aria-label={$t("cancel")}>
+                    <Icons name="close" size={16} />
+                </button>
             </div>
+
+            {#if selectedAsset.descriptionZh}
+                <p class="detail-desc">{selectedAsset.descriptionZh}</p>
+            {/if}
+
+            {#if selectedAsset.stats}
+                <ItemStatsCard asset={selectedAsset} />
+            {/if}
 
             <div class="detail-fields">
                 <table class="field-table">
                     <tbody>
-                        <tr
-                            ><td class="field-key">GUID</td><td
-                                class="field-val mono">{selectedAsset.guid}</td
-                            ></tr
-                        >
-                        <tr
-                            ><td class="field-key">Name</td><td
-                                class="field-val mono">{selectedAsset.name}</td
-                            ></tr
-                        >
-                        <tr
-                            ><td class="field-key">Bundle</td><td
-                                class="field-val mono"
-                                >{selectedAsset.bundle ?? "—"}</td
-                            ></tr
-                        >
-                        {#if selectedAsset.scriptType}
-                            <tr
-                                ><td class="field-key">Script Type</td><td
-                                    class="field-val"
-                                    >{selectedAsset.scriptType}</td
-                                ></tr
-                            >
-                        {/if}
-                        {#if selectedAsset.entryVersion}
-                            <tr
-                                ><td class="field-key">Catalog Version</td><td
-                                    class="field-val"
-                                    >{selectedAsset.entryVersion}</td
-                                ></tr
-                            >
-                        {/if}
+                        <tr><td class="field-key">{$t("catalogColGuid")}</td><td class="field-val mono tabular">{selectedAsset.guid}</td></tr>
+                        <tr><td class="field-key">Key</td><td class="field-val mono">{selectedAsset.name}</td></tr>
                         {#if selectedAsset.sitePath}
-                            <tr
-                                ><td class="field-key">DB Link</td><td class="field-val"
-                                    ><a class="detail-link" href={getSiteUrl(selectedAsset.sitePath)} target="_blank" rel="noreferrer">Open site entry</a></td
-                                ></tr
-                            >
-                        {:else if selectedAsset.entryVersion === "v1"}
-                            <tr
-                                ><td class="field-key">DB Link</td><td class="field-val"
-                                    >No site details</td
-                                ></tr
-                            >
+                            <tr>
+                                <td class="field-key">Wiki</td>
+                                <td class="field-val">
+                                    <a class="detail-link" href={getSiteUrl(selectedAsset.sitePath)} target="_blank" rel="noreferrer">
+                                        {$t("catalogOpenSite")}
+                                    </a>
+                                </td>
+                            </tr>
                         {/if}
                     </tbody>
                 </table>
 
                 {#if selectedEquipment}
-                    <div class="extra-header">Equipment Details</div>
+                    <div class="extra-header">{$t("catalogExtraEquip")}</div>
                     <table class="field-table">
                         <tbody>
-                            <tr><td class="field-key">Target</td><td class="field-val">{selectedEquipment.targetKind}{selectedEquipment.targetSubkind ? ` / ${selectedEquipment.targetSubkind}` : ""}</td></tr>
-                            <tr><td class="field-key">Handling</td><td class="field-val">{selectedEquipment.handling ?? "—"}</td></tr>
-                            <tr><td class="field-key">Rune Slots</td><td class="field-val">{selectedEquipment.runeSlots ?? "—"}</td></tr>
-                            <tr><td class="field-key">Gem Slots</td><td class="field-val">{selectedEquipment.gemSlots ?? "—"}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailTarget")}</td><td class="field-val">{selectedEquipment.targetKind}{selectedEquipment.targetSubkind ? ` / ${selectedEquipment.targetSubkind}` : ""}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailHandling")}</td><td class="field-val">{selectedEquipment.handling ?? "—"}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailRuneSlots")}</td><td class="field-val tabular">{selectedEquipment.runeSlots ?? "—"}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailGemSlots")}</td><td class="field-val tabular">{selectedEquipment.gemSlots ?? "—"}</td></tr>
                         </tbody>
                     </table>
                 {/if}
 
                 {#if selectedModifier}
-                    <div class="extra-header">Modifier Details</div>
+                    <div class="extra-header">{$t("catalogExtraMod")}</div>
                     <table class="field-table">
                         <tbody>
-                            <tr><td class="field-key">Kind</td><td class="field-val">{selectedModifier.modifierKind ?? "—"}</td></tr>
-                            <tr><td class="field-key">Title</td><td class="field-val">{selectedModifier.title}</td></tr>
-                            <tr><td class="field-key">Facet</td><td class="field-val">{selectedModifier.isFacet ? "Yes" : "No"}</td></tr>
-                            <tr><td class="field-key">Effect</td><td class="field-val">{selectedModifier.effectText ?? "—"}</td></tr>
-                            <tr><td class="field-key">Description</td><td class="field-val">{selectedModifier.descriptionText ?? "—"}</td></tr>
-                            <tr><td class="field-key">Only on</td><td class="field-val">{selectedModifier.onlyOnItems ?? "—"}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailKind")}</td><td class="field-val">{selectedModifier.modifierKind ?? "—"}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailTier")}</td><td class="field-val">{getEnchantTierLabel(selectedModifier.enchantTier, $locale) || "—"}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailTitleZh")}</td><td class="field-val">{selectedModifier.titleZh ?? "—"}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailTitleEn")}</td><td class="field-val">{selectedModifier.title}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailFacet")}</td><td class="field-val">{selectedModifier.isFacet ? $t("yes") : $t("no")}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailEffect")}</td><td class="field-val">{getLocalizedModifierEffect(selectedModifier, $locale) ?? "—"}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailDesc")}</td><td class="field-val">{selectedModifier.descriptionZh ?? selectedModifier.descriptionText ?? "—"}</td></tr>
+                            <tr><td class="field-key">{$t("catalogDetailOnlyOn")}</td><td class="field-val">{selectedModifier.onlyOnItems ?? "—"}</td></tr>
                         </tbody>
                     </table>
                 {/if}
 
                 {#if selectedLoadout.length > 0}
-                    <div class="extra-header">Pre-existing Modifiers</div>
+                    <div class="extra-header">{$t("catalogExtraLoadout")}</div>
                     <table class="field-table">
                         <tbody>
                             {#each selectedLoadout as modifier}
                                 <tr>
                                     <td class="field-key">{modifier.modifierKind}</td>
-                                    <td class="field-val">{modifier.displayName || modifier.name}</td>
+                                    <td class="field-val">{getLocalizedModifierTitle(modifier, $locale)}</td>
                                 </tr>
                             {/each}
                         </tbody>
@@ -336,7 +460,7 @@
                 {/if}
 
                 {#if selectedAsset.data && Object.keys(selectedAsset.data).length > 0}
-                    <div class="extra-header">Extra fields</div>
+                    <div class="extra-header">{$t("catalogExtraRaw")}</div>
                     <table class="field-table">
                         <tbody>
                             {#each Object.entries(selectedAsset.data) as [k, v]}
@@ -344,12 +468,7 @@
                                     <td class="field-key">{k}</td>
                                     <td class="field-val">
                                         {#if isObject(v) || Array.isArray(v)}
-                                            <pre
-                                                class="field-pre">{JSON.stringify(
-                                                    v,
-                                                    null,
-                                                    2,
-                                                )}</pre>
+                                            <pre class="field-pre">{JSON.stringify(v, null, 2)}</pre>
                                         {:else}
                                             <span class="mono">{v}</span>
                                         {/if}
@@ -360,296 +479,423 @@
                     </table>
                 {/if}
             </div>
-        </div>
+        </aside>
     {/if}
 </div>
 
 <style>
     .catalog {
-        padding: 16px;
         height: 100%;
+        display: flex;
         overflow: hidden;
-        display: flex;
-        flex-direction: row;
-        gap: 0;
+        background: var(--bg-base);
     }
+
     .main-pane {
-        flex: 1 1 55%;
+        flex: 1 1 60%;
         min-width: 0;
-        overflow: auto;
         display: flex;
         flex-direction: column;
+        padding: 14px 18px;
         gap: 12px;
-        padding-right: 12px;
+        overflow: hidden;
     }
-    .catalog:not(.has-detail) .main-pane {
-        padding-right: 0;
+
+    .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
     }
+
+    .search-input-wrap {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+
+    .search-input-wrap :global(.search-ico) {
+        position: absolute;
+        left: 10px;
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 8px 12px 8px 32px;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: 0.85em;
+        font-family: inherit;
+    }
+
+    .search-input:focus {
+        border-color: var(--accent-gold);
+        outline: none;
+    }
+
+    .type-select {
+        padding: 8px 10px;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: 0.83em;
+        font-family: inherit;
+    }
+
+    .chip-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+
+    .filter-chip,
+    .clear-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.76em;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-secondary);
+    }
+
+    .filter-chip.active {
+        background: var(--accent-gold-dim);
+        border-color: var(--accent-gold);
+        color: var(--accent-gold);
+    }
+
+    .clear-chip {
+        border-style: dashed;
+        color: var(--text-muted);
+    }
+
+    .match-count {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: 0.74em;
+        color: var(--text-muted);
+    }
+
+    .sub-chip-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+
+    .sub-chip {
+        padding: 2px 8px;
+        font-size: 0.72em;
+        border-radius: 4px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-panel);
+        color: var(--text-muted);
+    }
+
+    .sub-chip.active {
+        color: var(--accent-gold);
+        border-color: var(--accent-gold);
+        background: var(--accent-gold-dim);
+    }
+
+    .sub-sep {
+        color: var(--border-color);
+        font-size: 0.75em;
+        margin: 0 2px;
+    }
+
+    .table-wrap {
+        flex: 1;
+        overflow: auto;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        background: var(--bg-panel);
+    }
+
+    .results {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.84em;
+    }
+
+    .results thead th {
+        position: sticky;
+        top: 0;
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.78em;
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--border-color);
+        z-index: 1;
+    }
+
+    .results tbody tr {
+        cursor: pointer;
+        border-bottom: 1px solid var(--border-subtle);
+        transition: background 0.12s;
+    }
+
+    .results tbody tr:hover {
+        background: var(--bg-card);
+    }
+
+    .results tbody tr.selected {
+        background: var(--accent-gold-dim);
+    }
+
+    .results td {
+        padding: 7px 10px;
+        vertical-align: middle;
+    }
+
+    .icon-th,
+    .icon-td {
+        width: 44px;
+        text-align: center;
+    }
+
+    .item-icon {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto;
+    }
+
+    .placeholder-icon {
+        color: var(--text-muted);
+        display: inline-flex;
+    }
+
+    .zh-col {
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .en-col {
+        color: var(--text-secondary);
+    }
+
+    .type-pill {
+        font-size: 0.76em;
+        color: var(--accent-info);
+        background: var(--accent-info-dim);
+        border: 1px solid rgba(108, 180, 238, 0.25);
+        padding: 2px 7px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .guid-col {
+        color: var(--text-muted);
+        font-size: 0.78em;
+    }
+
+    .mono {
+        font-family: var(--font-mono);
+    }
+
+    .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-shrink: 0;
+    }
+
+    .page-btn {
+        padding: 5px 12px;
+        font-size: 0.8em;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        color: var(--text-primary);
+    }
+
+    .page-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .page-info {
+        font-size: 0.8em;
+        color: var(--text-secondary);
+    }
+
+    .status {
+        padding: 40px 20px;
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 0.88em;
+    }
+
+    .error {
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        background: var(--accent-danger-dim);
+        color: var(--accent-danger);
+        font-size: 0.84em;
+    }
+
     .detail-pane {
-        flex: 0 0 45%;
-        min-width: 280px;
-        max-width: 520px;
-        border-left: 1px solid #2e2e2e;
-        padding-left: 16px;
-        overflow: auto;
+        flex: 0 0 38%;
+        min-width: 300px;
+        max-width: 480px;
+        background: var(--bg-panel);
+        border-left: 1px solid var(--border-color);
+        padding: 16px;
+        overflow-y: auto;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 14px;
     }
+
     .detail-loading {
-        color: #555;
-        font-style: italic;
-        padding: 16px 0;
+        color: var(--text-secondary);
+        padding: 20px;
     }
+
     .detail-header {
         display: flex;
         align-items: flex-start;
         gap: 12px;
         padding-bottom: 12px;
-        border-bottom: 1px solid #2e2e2e;
+        border-bottom: 1px solid var(--border-subtle);
     }
-    .detail-icon {
-        width: 48px;
-        height: 48px;
+
+    .detail-icon,
+    .detail-icon-fallback {
+        width: 52px;
+        height: 52px;
         object-fit: contain;
         flex-shrink: 0;
+        border-radius: var(--radius-sm);
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
     }
+
     .detail-title {
         flex: 1;
         min-width: 0;
     }
+
     .detail-name {
-        font-size: 1em;
+        font-family: var(--font-serif);
+        font-size: 1.08em;
         font-weight: 600;
-        margin: 0 0 4px;
-        color: #ddd;
+        margin: 0;
+        color: var(--accent-gold);
         word-break: break-word;
     }
+
+    .detail-sub {
+        font-size: 0.8em;
+        color: var(--text-secondary);
+        margin-top: 2px;
+    }
+
     .detail-type-badge {
-        font-size: 0.75em;
-        color: #569cd6;
-        background: rgba(86, 156, 214, 0.12);
-        padding: 2px 6px;
-        border-radius: 4px;
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 0.72em;
+        color: var(--accent-info);
+        background: var(--accent-info-dim);
+        padding: 2px 7px;
+        border-radius: 999px;
     }
+
+    .detail-desc {
+        margin: 0;
+        font-size: 0.84em;
+        line-height: 1.55;
+        color: var(--text-primary);
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-card);
+        border-left: 2px solid var(--accent-gold);
+    }
+
     .close-btn {
-        flex-shrink: 0;
-        background: none;
-        border: none;
-        color: #666;
-        font-size: 1.4em;
-        line-height: 1;
-        cursor: pointer;
-        padding: 0 2px;
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-secondary);
+        padding: 4px;
+        border-radius: var(--radius-sm);
     }
+
     .close-btn:hover {
-        color: #ccc;
+        color: var(--text-primary);
+        background: var(--bg-card);
     }
-    .detail-fields {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
+
     .extra-header {
-        font-size: 0.75em;
-        color: #666;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        margin-top: 4px;
+        font-size: 0.76em;
+        font-weight: 600;
+        color: var(--accent-gold);
+        margin-top: 10px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid var(--border-subtle);
     }
+
     .field-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.82em;
+        font-size: 0.8em;
     }
+
     .field-table td {
-        padding: 3px 6px;
+        padding: 5px 6px;
         vertical-align: top;
-        border-bottom: 1px solid #1e1e1e;
+        border-bottom: 1px solid var(--border-subtle);
     }
+
     .field-key {
-        color: #777;
+        color: var(--text-secondary);
         white-space: nowrap;
         width: 30%;
-        font-size: 0.9em;
     }
+
     .field-val {
-        color: #ccc;
-        word-break: break-all;
+        color: var(--text-primary);
+        word-break: break-word;
     }
+
     .detail-link {
-        color: #c8a050;
+        color: var(--accent-gold);
         text-decoration: none;
     }
+
     .detail-link:hover {
         text-decoration: underline;
     }
+
     .field-pre {
         margin: 0;
         white-space: pre-wrap;
         word-break: break-word;
         font-family: var(--font-mono);
-        font-size: 0.9em;
-        color: #9cdcfe;
-        background: #1a1a1a;
-        padding: 4px 6px;
-        border-radius: 4px;
-    }
-    .search-bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-    .search-input {
-        flex: 1;
-        min-width: 200px;
-        max-width: 380px;
-        background: #1a1a1a;
-        border: 1px solid #444;
-        border-radius: 6px;
-        padding: 8px 12px;
-        color: #fff;
-        font-size: 1em;
-    }
-    .search-input:focus {
-        outline: none;
-        border-color: #646cff;
-    }
-    .search-input:disabled {
-        opacity: 0.5;
-    }
-    .type-select {
-        background: #1a1a1a;
-        border: 1px solid #444;
-        border-radius: 6px;
-        padding: 8px 10px;
-        color: #fff;
-        font-size: 0.9em;
-        max-width: 260px;
-    }
-    .type-select:focus {
-        outline: none;
-        border-color: #646cff;
-    }
-    .type-select:disabled {
-        opacity: 0.5;
-    }
-    .spin {
-        color: #646cff;
-        font-size: 1.2em;
-        animation: spin 1s linear infinite;
-    }
-    @keyframes spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
-    .status {
-        color: #666;
-        font-style: italic;
-        font-size: 0.9em;
-    }
-    .hint {
-        color: #555;
-    }
-    .error {
-        padding: 8px 12px;
-        background: rgba(255, 80, 80, 0.1);
-        border: 1px solid rgba(255, 80, 80, 0.3);
-        border-radius: 6px;
-        color: #f88;
         font-size: 0.85em;
-    }
-    .results {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.85em;
-    }
-    .results th {
-        text-align: left;
-        padding: 6px 10px;
-        border-bottom: 1px solid #333;
-        color: #777;
-        font-weight: 500;
-        position: sticky;
-        top: 0;
-        background: #242424;
-    }
-    .results td {
-        padding: 5px 10px;
-        border-bottom: 1px solid #1e1e1e;
-    }
-    .results tr {
-        cursor: pointer;
-    }
-    .results tr:hover td {
-        background: rgba(255, 255, 255, 0.03);
-    }
-    .results tr.selected td {
-        background: rgba(100, 108, 255, 0.08);
-    }
-    .icon-th {
-        width: 40px;
-    }
-    .icon-td {
-        width: 40px;
-        padding: 3px 6px;
-        text-align: center;
-    }
-    .item-icon {
-        width: 32px;
-        height: 32px;
-        object-fit: contain;
-        display: block;
-        margin: 0 auto;
-    }
-    .mono {
-        font-family: monospace;
-    }
-    .name-col {
-        color: #9cdcfe;
-        max-width: 220px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-    .pagination {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 4px;
-        border-top: 1px solid #2e2e2e;
-    }
-    .page-btn {
-        background: #1a1a1a;
-        border: 1px solid #444;
-        border-radius: 4px;
-        color: #ccc;
-        padding: 4px 10px;
-        font-size: 0.85em;
-        cursor: pointer;
-    }
-    .page-btn:hover:not(:disabled) {
-        border-color: #646cff;
-        color: #fff;
-    }
-    .page-btn:disabled {
-        opacity: 0.35;
-        cursor: default;
-    }
-    .page-info {
-        flex: 1;
-        text-align: center;
-        font-size: 0.82em;
-        color: #666;
-    }
-    .type-col {
-        color: #888;
-        font-size: 0.82em;
-        max-width: 200px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        color: var(--accent-info);
+        background: var(--bg-base);
+        padding: 6px 8px;
+        border-radius: var(--radius-sm);
     }
 </style>

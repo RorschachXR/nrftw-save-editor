@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>NRFTWLiveBridge</AssemblyName>
+    <RootNamespace>NRFTWLiveBridge</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Override via -p:GameDir=... if installed elsewhere -->
+    <GameDir Condition="'$(GameDir)' == ''">D:\Steam\steamapps\common\NoRestForTheWicked</GameDir>
+    <MelonLoaderNet6Dir Condition="'$(MelonLoaderNet6Dir)' == ''">$(GameDir)\MelonLoader\net6</MelonLoaderNet6Dir>
+    <Il2CppAssembliesDir Condition="'$(Il2CppAssembliesDir)' == ''">$(GameDir)\MelonLoader\Il2CppAssemblies</Il2CppAssembliesDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="MelonLoader">
+      <HintPath>$(MelonLoaderNet6Dir)\MelonLoader.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(MelonLoaderNet6Dir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.Common">
+      <HintPath>$(MelonLoaderNet6Dir)\Il2CppInterop.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.Runtime">
+      <HintPath>$(MelonLoaderNet6Dir)\Il2CppInterop.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2Cppmscorlib">
+      <HintPath>$(Il2CppAssembliesDir)\Il2Cppmscorlib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2Cpp__forsaken">
+      <HintPath>$(Il2CppAssembliesDir)\Il2Cpp__forsaken.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2Cppmoon.quantum.forsaken">
+      <HintPath>$(Il2CppAssembliesDir)\Il2Cppmoon.quantum.forsaken.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppQuantum.Engine">
+      <HintPath>$(Il2CppAssembliesDir)\Il2CppQuantum.Engine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppQuantum.Deterministic">
+      <HintPath>$(Il2CppAssembliesDir)\Il2CppQuantum.Deterministic.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

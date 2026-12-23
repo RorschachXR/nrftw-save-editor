@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "prebuild": "cd wasm && wasm-pack build --target web --out-dir ../src/wasm-pkg",
-    "predev": "cd wasm && wasm-pack build --target web --out-dir ../src/wasm-pkg",
+    "build:wasm": "cd wasm && wasm-pack build --target web --out-dir ../src/wasm-pkg",
     "dev": "vite",
     "build": "vite build",
     "build:pages": "vite build && node scripts/prepare-pages-catalog.mjs",
     "preview": "vite preview",
+    "start": "vite preview --host 127.0.0.1 --port 5173 --open",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
     "test:e2e": "playwright test"

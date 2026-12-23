@@ -8,23 +8,35 @@
 </script>
 
 <div class="editor-layout">
-    <div class="column stats-col">
+    <aside class="column stats-col">
         <div class="stats-scroll">
             <StatsPanel {docs} />
             <AppearancePanel {docs} />
         </div>
-    </div>
-    <div class="column inventory-col">
+    </aside>
+    <section class="column inventory-col">
         <InventoryGrid {docs} />
-    </div>
+    </section>
 </div>
 
 <style>
     .editor-layout {
         display: grid;
-        grid-template-columns: 220px 1fr;
+        grid-template-columns: 268px minmax(0, 1fr);
         height: 100%;
         overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+        .editor-layout {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+        }
+        .stats-col {
+            border-right: none;
+            border-bottom: 1px solid var(--border-color);
+            max-height: 36vh;
+        }
     }
 
     .column {
@@ -35,12 +47,17 @@
     }
 
     .stats-col {
-        border-right: 1px solid var(--border-color, #4a3520);
+        background: var(--bg-panel);
+        border-right: 1px solid var(--border-color);
     }
 
     .stats-scroll {
         flex: 1;
         overflow-y: auto;
         min-height: 0;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
     }
 </style>

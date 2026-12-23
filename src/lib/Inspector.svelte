@@ -6,6 +6,7 @@
         type DocMeta,
         type NodeEntry,
     } from "./bridge";
+    import { t } from "./i18n";
     import TreeNode from "./TreeNode.svelte";
 
     export let docs: DocMeta[];
@@ -15,13 +16,12 @@
 
     const cache = writable<Record<string, NodeEntry[] | null | undefined>>({});
     const expanded = writable<Set<string>>(new Set());
-    // Read-only: edits store is always empty, onEditValue is a no-op
     const noEdits = writable<Record<string, string>>({});
 
     async function loadChildren(path: string) {
-        cache.update(c => ({ ...c, [path]: null }));
+        cache.update((c) => ({ ...c, [path]: null }));
         const children = await getNodeChildren(selectedDoc, path);
-        cache.update(c => ({ ...c, [path]: children }));
+        cache.update((c) => ({ ...c, [path]: children }));
     }
 
     setContext("tree", {
@@ -34,17 +34,15 @@
         readonly: true,
     });
 
-    // On doc switch: reset view
     $: {
         selectedDoc;
         cache.set({});
         expanded.set(new Set());
-        loadChildren("");
+        void loadChildren("");
     }
 
     $: rootChildren = $cache[""];
 
-    // No-ops kept for interface compatibility with MainLayout
     export function resetEdits() {}
     export async function applyPatches(): Promise<Uint8Array | null> { return null; }
 </script>
@@ -58,7 +56,7 @@
                     class:active={selectedDoc === doc.index}
                     on:click={() => (selectedDoc = doc.index)}
                 >
-                    Doc {doc.index}: {doc.rootType}
+                    {$t("inspectorDocPrefix")} {doc.index}: {doc.rootType}
                 </button>
             {/each}
         </div>
@@ -67,9 +65,9 @@
     <div class="tree-section">
         <div class="tree">
             {#if rootChildren === undefined || rootChildren === null}
-                <div class="tree-msg">Loading tree…</div>
+                <div class="tree-msg">{$t("inspectorLoading")}</div>
             {:else if rootChildren.length === 0}
-                <div class="tree-msg">No fields found.</div>
+                <div class="tree-msg">{$t("inspectorEmpty")}</div>
             {:else}
                 {#each rootChildren as node (node.path + "|" + node.key)}
                     <TreeNode {node} depth={0} />
@@ -85,32 +83,39 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        background: var(--bg-base);
     }
 
     .doc-tabs {
         display: flex;
-        gap: 4px;
-        padding: 6px 8px;
-        border-bottom: 1px solid var(--border-color, #4a3520);
+        gap: 6px;
+        padding: 10px 16px;
+        background: var(--bg-panel);
+        border-bottom: 1px solid var(--border-color);
         flex-shrink: 0;
+        flex-wrap: wrap;
     }
 
     .doc-tab {
-        padding: 3px 10px;
-        font-size: 0.78em;
-        border-radius: 4px;
-        border: 1px solid var(--border-color, #4a3520);
-        background: var(--bg-card, #2d2010);
-        color: var(--text-secondary, #a89070);
-        cursor: pointer;
-        font-family: inherit;
-        transition: background 0.15s;
+        padding: 5px 12px;
+        font-size: 0.8em;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .doc-tab:hover {
+        color: var(--text-primary);
+        border-color: var(--accent-gold);
     }
 
     .doc-tab.active {
-        background: var(--bg-panel, #231a0e);
-        color: var(--text-primary, #e8d5a3);
-        border-color: var(--accent-gold, #c8a050);
+        background: var(--accent-gold-dim);
+        color: var(--accent-gold);
+        border-color: var(--accent-gold);
     }
 
     .tree-section {
@@ -118,7 +123,7 @@
         overflow: hidden;
         display: flex;
         flex-direction: column;
-        padding: 8px 12px;
+        padding: 12px 16px;
     }
 
     .tree {
@@ -126,11 +131,15 @@
         overflow: auto;
         font-family: var(--font-mono);
         font-size: 0.82em;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 10px 12px;
     }
 
     .tree-msg {
-        color: var(--text-secondary, #a89070);
+        color: var(--text-secondary);
         font-style: italic;
-        padding: 8px;
+        padding: 12px;
     }
 </style>

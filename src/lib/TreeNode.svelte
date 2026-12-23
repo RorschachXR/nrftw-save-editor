@@ -2,7 +2,8 @@
     import type { NodeEntry } from "./bridge";
     import { getContext } from "svelte";
     import type { Writable } from "svelte/store";
-    import { getAssetByGuid } from "./catalog";
+    import { getAssetByGuid, getLocalizedAssetName } from "./catalog";
+    import { locale, t } from "./i18n";
 
     export let node: NodeEntry;
     export let depth: number = 0;
@@ -124,11 +125,12 @@
 
     {#if node.value !== null && node.value !== undefined}
         {#if node.type === "ASSETGUID" && node.guid != null && node.guid != "0"}
+            {@const linkedAsset = getAssetByGuid(node.value)}
             <button
                 class="guid-link"
                 data-guid={node.guid}
                 on:click={() => onGuidClick(node.guid!)}
-                >{getAssetByGuid(node.value)?.name ?? node.guid}</button
+                >{linkedAsset ? getLocalizedAssetName(linkedAsset, $locale) : node.guid}</button
             >
         {:else if isEditable}
             {#if editing}
@@ -148,7 +150,7 @@
                     role="button"
                     tabindex="0"
                     on:keydown={(e) => e.key === "Enter" && startEdit()}
-                    title="Click to edit">{displayValue}</span
+                    title={$t("clickToEdit")}>{displayValue}</span
                 >
             {/if}
         {:else}

@@ -5,6 +5,9 @@
         getAssetByGuid,
         getCatalogEntryMeta,
         getEquipmentTargetForEditing,
+        getLocalizedAssetName,
+        getLocalizedModifierEffect,
+        getLocalizedModifierTitle,
         getModifierDetailByGuid,
         getPreexistingModifiersForAsset,
         getSiteUrl,
@@ -16,13 +19,24 @@
     } from "./catalog";
     import { computeRolledValue, formatRollText, qualityFromDesiredValue } from "./quality";
     import EnchantmentPicker from "./EnchantmentPicker.svelte";
+    import ItemStatsCard from "./ItemStatsCard.svelte";
     import {
         INVENTORY_ASSET_TYPES,
-        RARITY_LABELS,
+        getAssetPlaceholderIcon,
+        getAssetTypeLabel,
+        getRarityLabel,
         isEquipmentAssetType,
         isInventoryAssetType,
         isStackableAssetType,
     } from "./inventory-assets";
+    import {
+        QUICK_ITEM_CATEGORIES,
+        getChipLabel,
+        matchesItemCategory,
+        type ItemCategory,
+    } from "./item-filters";
+    import { getEnchantTierLabel, locale, t } from "./i18n";
+    import Icons from "./Icons.svelte";
     import type { EnchantmentEntry, ItemEditorDraft } from "./types";
     import { isKnownUniqueItem } from "./unique-items";
 
@@ -57,6 +71,7 @@
     let traitName = draft.traitName;
 
     let assetPickerQuery = "";
+    let assetPickerCategory: ItemCategory = "all";
     let assetPickerResults: CatalogRow[] = [];
     let showAssetPicker = false;
 
@@ -80,12 +95,16 @@
         : 0;
     $: isFullySlotted = isKnownUnique || enchantments.length >= enchantmentCap;
     $: modifiersLocked = isRingItem || isKnownUnique;
-    $: goldAllowed = isKnownUnique;
-    $: availableRarityIndexes = goldAllowed ? [0, 1, 2, 3] : [0, 1, 2];
-    $: assetTypeLabel =
-        INVENTORY_ASSET_TYPES.find((opt) => opt.value === assetType)?.label ??
-        assetType ??
-        "Unknown";
+    $: selectedAssetDetail = assetGuid ? getAssetByGuid(assetGuid) : null;
+    $: levelLocked = Boolean(selectedAssetDetail?.levelLocked);
+    $: rarityLocked = modifiersLocked || Boolean(selectedAssetDetail?.rarityLocked);
+    $: goldAllowed = isKnownUnique || (rarityLocked && selectedAssetDetail?.defaultRarity === GOLD_RARITY);
+    $: availableRarityIndexes = rarityLocked
+        ? [rarity]
+        : goldAllowed
+            ? [0, 1, 2, 3]
+            : [0, 1, 2];
+    $: assetTypeLabel = getAssetTypeLabel(assetType, $locale);
     $: traitDetail = traitGuid ? getModifierDetailByGuid(traitGuid) : null;
     $: currentRuneDetails = runeGuids
         .map((guid) => getAssetByGuid(guid))
@@ -123,9 +142,14 @@
 
     function searchAssets() {
         if (!isCreateMode) return;
-        assetPickerResults = searchCatalog(assetPickerQuery, 100, assetType).filter(
-            isSelectableCreateAsset,
-        );
+        const rows = searchCatalog(assetPickerQuery, 300, assetType);
+        assetPickerResults = rows.filter((row) => {
+            if (!isSelectableCreateAsset(row)) return false;
+            if (!assetType && assetPickerCategory !== "all") {
+                return matchesItemCategory({ scriptType: row.scriptType }, assetPickerCategory);
+            }
+            return true;
+        });
     }
 
     function isSelectableCreateAsset(row: CatalogRow): boolean {
@@ -138,22 +162,23 @@
     function selectAsset(row: CatalogRow) {
         if (!isCreateMode) return;
         assetGuid = row.guid;
-        assetName = row.displayName || row.name;
+        assetName = getLocalizedAssetName(row, $locale);
         assetIcon = row.icon;
         assetType = row.scriptType ?? assetType;
-        applyCatalogDefaults(row.guid);
+        level = row.defaultLevel ?? 1;
+        applyCatalogDefaults(row.guid, row);
         showAssetPicker = false;
         assetPickerQuery = "";
     }
 
-    function applyCatalogDefaults(nextAssetGuid: string) {
+    function applyCatalogDefaults(nextAssetGuid: string, rowMeta?: CatalogRow) {
         const defaultRunes = getPreexistingModifiersForAsset(nextAssetGuid, "rune");
         const defaultEnchants = getPreexistingModifiersForAsset(nextAssetGuid, "enchantment");
         runeGuids = defaultRunes.map((modifier) => modifier.guid);
-        runeNames = defaultRunes.map((modifier) => modifier.displayName || modifier.name);
+        runeNames = defaultRunes.map((modifier) => getLocalizedAssetName(modifier, $locale));
         enchantments = defaultEnchants.map((modifier) => ({
             guid: modifier.guid,
-            name: modifier.displayName || modifier.name,
+            name: getLocalizedAssetName(modifier, $locale),
             quality: defaultQualityFor(modifier.guid),
             exaltStacks: 0,
         }));
@@ -161,8 +186,13 @@
             rarity = GOLD_RARITY;
             return;
         }
+        if (rowMeta?.rarityLocked) {
+            rarity = rowMeta.defaultRarity ?? 0;
+            return;
+        }
 
-        rarity = normalizeRarityForEnchantments(0, defaultEnchants.length);
+        const baseRarity = rowMeta?.defaultRarity ?? 0;
+        rarity = normalizeRarityForEnchantments(baseRarity, defaultEnchants.length);
     }
 
     function defaultQualityFor(guid: string): string {
@@ -176,7 +206,7 @@
     function addEnchantment(row: CompatibleEnchantmentRow) {
         if (modifiersLocked) return;
         if (enchantments.some(e => e.guid === row.guid)) return;
-        const name = row.displayName || row.title || row.name;
+        const name = getLocalizedModifierTitle(row, $locale);
         enchantments = [...enchantments, {
             guid: row.guid,
             name,
@@ -218,7 +248,14 @@
             detail.rollUnit,
             detail.rollIsNegative,
         );
-        return formatRollText(detail.rollText, result);
+        if ($locale === "zh" && (detail.effectTextZhTpl || detail.effectTextZh)) {
+            if (result && detail.effectTextZhTpl?.includes("{0}")) {
+                const formatted = `${result.rolledInt}${result.unit ?? ""}`;
+                return detail.effectTextZhTpl.replace("{0}", formatted);
+            }
+            if (detail.effectTextZh) return detail.effectTextZh;
+        }
+        return formatRollText(detail.rollText, result) ?? getLocalizedModifierEffect(detail, $locale);
     }
 
     function setExaltStacks(index: number, value: number) {
@@ -242,7 +279,7 @@
 
     function save() {
         if (!assetGuid) {
-            saveError = "Select an asset first.";
+            saveError = $t("selectAssetError");
             return;
         }
 
@@ -271,9 +308,9 @@
 
     function removeItem() {
         const confirmed = window.confirm(
-            isCreateMode
-                ? "Discard this staged item?"
-                : "Delete this item from the inventory?",
+            $locale === "zh"
+                ? (isCreateMode ? "确定要丢弃这件待添加的物品吗？" : "确定要从物品栏中删除这件物品吗？")
+                : (isCreateMode ? "Discard this staged item?" : "Delete this item from the inventory?"),
         );
         if (!confirmed) return;
         dispatch("delete", draft);
@@ -295,14 +332,16 @@
     <div class="modal" on:click|stopPropagation role="dialog" aria-modal="true" tabindex="-1" on:keydown={e => e.key === "Escape" && close()}>
         <div class="modal-header">
             <h2 class="modal-title">
-                {mode === "create" ? "Create Item" : `Edit: ${draft.displayName}`}
+                {mode === "create" ? $t("createItemTitle") : `${$t("editItemTitle")}: ${draft.displayName}`}
             </h2>
-            <button class="close-btn" on:click={close} aria-label="Close">✕</button>
+            <button class="close-btn" on:click={close} aria-label={$t("cancel")}>
+                <Icons name="close" size={16} />
+            </button>
         </div>
 
         <div class="modal-body">
             <section class="field-section">
-                <label class="field-label" for="asset-type">Asset Type</label>
+                <label class="field-label" for="asset-type">{$t("itemTypeLabel")}</label>
                 {#if isCreateMode}
                     <select
                         id="asset-type"
@@ -320,9 +359,9 @@
                             assetPickerResults = [];
                         }}
                     >
-                        <option value="">Any</option>
+                        <option value="">{$t("allItemTypes")}</option>
                         {#each INVENTORY_ASSET_TYPES as opt}
-                            <option value={opt.value}>{opt.label}</option>
+                            <option value={opt.value}>{$locale === "zh" ? opt.labelZh : opt.label}</option>
                         {/each}
                     </select>
                 {:else}
@@ -333,51 +372,87 @@
             </section>
 
             <section class="field-section">
-                <span class="field-label">Asset</span>
+                <span class="field-label">{$t("selectItem")}</span>
                 {#if assetName}
                     <div class="selected-asset">
                         <div class="selected-meta">
                             {#if assetIcon}
                                 <img src={assetIcon} alt="" class="picker-icon" />
+                            {:else}
+                                <span class="picker-icon-fallback">
+                                    <Icons name={getAssetPlaceholderIcon(assetType)} size={20} />
+                                </span>
                             {/if}
                             <span class="selected-name">{assetName}</span>
                             {#if siteUrl}
-                                (<a class="catalog-link" href={siteUrl} target="_blank" rel="noreferrer">norestforthewicked.gg</a>)
+                                (<a class="catalog-link" href={siteUrl} target="_blank" rel="noreferrer">{$t("viewOnSite")}</a>)
                             {/if}
                         </div>
+                        {#if isCreateMode}
+                            <button class="small-btn" on:click={() => { showAssetPicker = !showAssetPicker; if (showAssetPicker) searchAssets(); }}>
+                                {$t("changeItem")}
+                            </button>
+                        {/if}
                     </div>
+                    {#if selectedAssetDetail?.stats}
+                        <div style="margin-top: 8px;">
+                            <ItemStatsCard asset={selectedAssetDetail} compact />
+                        </div>
+                    {/if}
                 {:else}
                     <button class="small-btn primary" on:click={() => { showAssetPicker = true; searchAssets(); }}>
-                        Pick Asset…
+                        {$t("selectItem")}
                     </button>
                 {/if}
 
                 {#if isCreateMode && showAssetPicker}
                     <div class="picker-popup">
-                        <input
-                            class="picker-input"
-                            type="text"
-                            placeholder="Search {assetType}…"
-                            bind:value={assetPickerQuery}
-                            on:input={searchAssets}
-                        />
+                        {#if !assetType}
+                            <div class="picker-chips">
+                                {#each QUICK_ITEM_CATEGORIES as opt (opt.id)}
+                                    <button
+                                        type="button"
+                                        class="picker-chip"
+                                        class:active={assetPickerCategory === opt.id}
+                                        on:click={() => {
+                                            assetPickerCategory = opt.id;
+                                            searchAssets();
+                                        }}
+                                    >
+                                        {getChipLabel(opt, $locale)}
+                                    </button>
+                                {/each}
+                            </div>
+                        {/if}
+                        <div class="picker-search-row">
+                            <input
+                                class="picker-input"
+                                type="text"
+                                placeholder={$t("searchItemPlaceholder")}
+                                bind:value={assetPickerQuery}
+                                on:input={searchAssets}
+                            />
+                            <span class="picker-count tabular">{$t("enchantCountSummary", { n: assetPickerResults.length })}</span>
+                        </div>
                         <div class="picker-list">
                             {#each assetPickerResults as row (row.guid)}
                                 <button class="picker-row" on:click={() => selectAsset(row)}>
                                     <span class="picker-primary">
                                         {#if row.icon}
                                             <img src={row.icon} alt="" class="picker-icon" />
+                                        {:else}
+                                            <span class="picker-icon-fallback">
+                                                <Icons name={getAssetPlaceholderIcon(row.scriptType)} size={18} />
+                                            </span>
                                         {/if}
-                                    <span>{row.displayName || row.name}</span>
+                                        <span>{getLocalizedAssetName(row, $locale)}</span>
                                     </span>
                                     {#if hasCatalogPreexistingModifiers(row.guid)}
-                                        <span class="picker-tag">Catalog Defaults</span>
+                                        <span class="picker-tag">{$t("catalogExtraLoadout")}</span>
                                     {/if}
                                 </button>
                             {:else}
-                                <div class="picker-empty">
-                                    {assetPickerQuery ? "No results." : "Type to search."}
-                                </div>
+                                <div class="picker-empty">{$t("catalogNoResults")}</div>
                             {/each}
                         </div>
                     </div>
@@ -386,37 +461,56 @@
 
             <div class="row-fields">
                 <section class="field-section">
-                    <label class="field-label" for="item-level">Level</label>
+                    <label class="field-label" for="item-level">
+                        {$t("levelLabel")}
+                        {#if assetGuid && levelLocked}
+                            <span class="fixed-badge">
+                                <Icons name="lock" size={10} />
+                                {$t("fixedBadge")}
+                            </span>
+                        {/if}
+                    </label>
                     <input
                         id="item-level"
-                        class="num-input"
+                        class="num-input tabular"
                         type="number"
                         min="1"
                         max="30"
                         bind:value={level}
+                        disabled={Boolean(assetGuid) && levelLocked}
+                        title={assetGuid && levelLocked ? $t("levelFixedHint") : ""}
                     />
                 </section>
 
                 <section class="field-section">
-                    <label class="field-label" for="item-quality">Quality</label>
+                    <label class="field-label" for="item-quality">
+                        {$t("rarityLabel")}
+                        {#if assetGuid && rarityLocked}
+                            <span class="fixed-badge">
+                                <Icons name="lock" size={10} />
+                                {$t("fixedBadge")}
+                            </span>
+                        {/if}
+                    </label>
                     <select
                         id="item-quality"
                         class="field-select"
                         bind:value={rarity}
-                        disabled={modifiersLocked}
+                        disabled={Boolean(assetGuid) && rarityLocked}
+                        title={assetGuid && rarityLocked ? $t("rarityFixedHint") : ""}
                     >
                         {#each availableRarityIndexes as index}
-                            <option value={index}>{RARITY_LABELS[index]}</option>
+                            <option value={index}>{getRarityLabel(index, $locale)}</option>
                         {/each}
                     </select>
                 </section>
 
                 {#if isEquipmentItem}
                     <section class="field-section">
-                        <label class="field-label" for="item-durability">Durability</label>
+                        <label class="field-label" for="item-durability">{$t("durabilityFull")}</label>
                         <input
                             id="item-durability"
-                            class="num-input"
+                            class="num-input tabular"
                             type="number"
                             bind:value={durability}
                             disabled={isCreateMode}
@@ -426,10 +520,10 @@
 
                 {#if isStackableItem}
                     <section class="field-section">
-                        <label class="field-label" for="item-stack">Stack</label>
+                        <label class="field-label" for="item-stack">{$t("stackCountLabel")}</label>
                         <input
                             id="item-stack"
-                            class="num-input"
+                            class="num-input tabular"
                             type="number"
                             min="1"
                             step="1"
@@ -442,14 +536,17 @@
             {#if isEquipmentItem}
                 {#if traitName}
                     <section class="field-section">
-                        <span class="field-label">Facet</span>
+                        <span class="field-label">{$t("facetLabel")}</span>
                         <div class="modifier-card facet-card">
                             <div class="modifier-header-line">
-                                <span class="enchant-name">{traitDetail?.title || traitName}</span>
-                                <span class="picker-tag facet-tag">Facet</span>
+                                <span class="enchant-name">{traitDetail ? getLocalizedModifierTitle(traitDetail, $locale) : traitName}</span>
+                                <span class="picker-tag facet-tag">{$t("facetLabel")}</span>
                             </div>
-                            {#if traitDetail?.effectText}
-                                <div class="modifier-effect">{traitDetail.effectText}</div>
+                            {#if traitDetail}
+                                {@const traitEff = getLocalizedModifierEffect(traitDetail, $locale)}
+                                {#if traitEff}
+                                    <div class="modifier-effect">{traitEff}</div>
+                                {/if}
                             {/if}
                         </div>
                     </section>
@@ -457,11 +554,11 @@
 
                 {#if runeNames.length > 0}
                     <section class="field-section">
-                        <span class="field-label">Runes</span>
+                        <span class="field-label">{$t("runesSection")}</span>
                         <div class="enchant-list">
                             {#each currentRuneDetails as rune}
                                 <div class="enchant-row static-row">
-                                    <span class="enchant-name">{rune.displayName || rune.name}</span>
+                                    <span class="enchant-name">{getLocalizedAssetName(rune, $locale)}</span>
                                 </div>
                             {/each}
                         </div>
@@ -469,7 +566,7 @@
                 {/if}
 
                 <section class="field-section">
-                    <span class="field-label">Enchantments</span>
+                    <span class="field-label">{$t("enchantmentsSection")} ({$t("enchantSlotsLabel", { used: enchantments.length, max: enchantmentCap })})</span>
                     <div class="enchant-list">
                         {#each enchantments as entry, index}
                             {@const detail = enchantmentDetail(entry.guid)}
@@ -479,15 +576,16 @@
                             <div class="enchant-row">
                                 <div class="modifier-copy">
                                     <div class="modifier-header-line">
-                                        <span class="enchant-name">{detail?.title || entry.name}</span>
+                                        <span class="enchant-name">{detail ? getLocalizedModifierTitle(detail, $locale) : entry.name}</span>
+                                        {#if detail?.enchantTier && !(detail.isFacet && detail.enchantTier === "facets")}
+                                            <span class="picker-tag tier-{detail.enchantTier}">{getEnchantTierLabel(detail.enchantTier, $locale)}</span>
+                                        {/if}
                                         {#if detail?.isFacet}
-                                            <span class="picker-tag facet-tag">Facet</span>
+                                            <span class="picker-tag facet-tag">{$t("facetLabel")}</span>
                                         {/if}
                                     </div>
                                     {#if rolledText}
                                         <div class="modifier-effect">{rolledText}</div>
-                                    {:else if detail?.effectText}
-                                        <div class="modifier-effect">{detail.effectText}</div>
                                     {/if}
                                     {#if isRange && !modifiersLocked}
                                         <div class="roll-control">
@@ -502,7 +600,7 @@
                                             />
                                             <input
                                                 type="number"
-                                                class="roll-number"
+                                                class="roll-number tabular"
                                                 min={detail!.rollMin!}
                                                 max={detail!.rollMax!}
                                                 value={rolledInt}
@@ -511,7 +609,7 @@
                                         </div>
                                     {/if}
                                     {#if detail?.onlyOnItems && detail.onlyOnItems !== "Regular Item"}
-                                        <div class="modifier-restriction">Only on: {detail.onlyOnItems}</div>
+                                        <div class="modifier-restriction">{$t("onlyOnPrefix")}{detail.onlyOnItems}</div>
                                     {/if}
                                     {#if isFullySlotted && !modifiersLocked}
                                         <div class="exalt-control">
@@ -519,69 +617,53 @@
                                                 class="exalt-btn"
                                                 disabled={entry.exaltStacks <= 0}
                                                 on:click={() => setExaltStacks(index, entry.exaltStacks - 1)}
-                                                aria-label="Decrease exalt"
+                                                aria-label="-"
                                             >−</button>
-                                            <span class="exalt-stars" aria-label="{entry.exaltStacks} exalt stacks">
+                                            <span class="exalt-stars" aria-label="{entry.exaltStacks} {$t('exaltLabel')}">
                                                 {#each Array(entry.exaltStacks) as _}★{/each}{#each Array(totalExaltStacks < MAX_EXALT_TOTAL && entry.exaltStacks < MAX_EXALT_TOTAL ? 1 : 0) as _}☆{/each}
                                             </span>
                                             <button
                                                 class="exalt-btn"
                                                 disabled={totalExaltStacks >= MAX_EXALT_TOTAL || entry.exaltStacks >= MAX_EXALT_TOTAL}
                                                 on:click={() => setExaltStacks(index, entry.exaltStacks + 1)}
-                                                aria-label="Increase exalt"
+                                                aria-label="+"
                                             >+</button>
                                         </div>
                                     {/if}
                                 </div>
                                 {#if !modifiersLocked}
                                     <div class="enchant-actions">
-                                        <button class="move-btn" on:click={() => moveEnchantment(index, -1)} aria-label="Move enchantment up">↑</button>
-                                        <button class="move-btn" on:click={() => moveEnchantment(index, 1)} aria-label="Move enchantment down">↓</button>
-                                        <button class="remove-btn" on:click={() => removeEnchantment(index)} aria-label="Remove enchantment">✕</button>
+                                        <button class="move-btn" on:click={() => moveEnchantment(index, -1)} aria-label={$t("moveUp")} title={$t("moveUp")}>
+                                            <Icons name="chevron-up" size={13} />
+                                        </button>
+                                        <button class="move-btn" on:click={() => moveEnchantment(index, 1)} aria-label={$t("moveDown")} title={$t("moveDown")}>
+                                            <Icons name="chevron-down" size={13} />
+                                        </button>
+                                        <button class="remove-btn" on:click={() => removeEnchantment(index)} aria-label={$t("remove")} title={$t("remove")}>
+                                            <Icons name="close" size={13} />
+                                        </button>
                                     </div>
                                 {/if}
                             </div>
                         {:else}
-                            <div class="enchant-empty">None</div>
+                            <div class="enchant-empty">{$t("noEnchantmentsYet")}</div>
                         {/each}
                         <button class="small-btn" on:click={() => showEnchantSearch = true} disabled={modifiersLocked || !assetGuid || !isEquipmentItem}>
-                            + Add Enchantment
+                            + {$t("addEnchantment")}
                         </button>
                     </div>
                     {#if isFullySlotted && enchantments.length > 0 && !modifiersLocked}
                         <div class="exalt-total">
-                            Exalt: {totalExaltStacks}/{MAX_EXALT_TOTAL}
-                            {#if totalExaltStacks >= MAX_EXALT_TOTAL}
-                                — <span class="exalt-label">EXALTED</span>
-                            {/if}
-                        </div>
-                    {:else if enchantments.length > 0 && enchantments.length < enchantmentCap && !modifiersLocked}
-                        <div class="field-hint">
-                            Fill all {enchantmentCap} enchantment slots to enable exalting.
+                            {$t("exaltTotalLabel", { used: totalExaltStacks, max: MAX_EXALT_TOTAL })}
                         </div>
                     {/if}
                     {#if rarityWasAdjustedForEnchantments}
-                        <div class="field-hint">
-                            Rarity was adjusted to match the current enchantment count.
-                        </div>
+                        <div class="field-hint">{$t("rarityAdjustedHint")}</div>
                     {/if}
                     {#if isRingItem}
-                        <div class="field-hint">
-                            Ring rarity and enchantments are fixed.
-                        </div>
+                        <div class="field-hint">{$t("ringLockedHint")}</div>
                     {:else if modifiersLocked}
-                        <div class="field-hint">
-                            Unique item defaults detected. Gold rarity and enchantments are locked.
-                        </div>
-                    {:else if catalogEntryMeta?.entryVersion !== "v2"}
-                        <div class="field-hint">
-                            This item falls back to broad compatibility because its equipment details are still v1-only.
-                        </div>
-                    {/if}
-                    {#if isCreateMode}
-                        <div class="field-hint">
-                            New items always start at 100 durability.
-                        </div>
+                        <div class="field-hint">{$t("uniqueLockedHint")}</div>
                     {/if}
                 </section>
             {/if}
@@ -594,13 +676,12 @@
         <div class="modal-footer">
             {#if mode === "edit"}
                 <button class="btn delete-btn" on:click={removeItem}>
-                    Delete
+                    <Icons name="trash" size={14} />
+                    <span>{$t("deleteItem")}</span>
                 </button>
             {/if}
-            <button class="btn cancel-btn" on:click={close}>Cancel</button>
-            <button class="btn save-btn" on:click={save}>
-                {mode === "create" ? "Create" : "Save"}
-            </button>
+            <button class="btn cancel-btn" on:click={close}>{$t("cancel")}</button>
+            <button class="btn save-btn" on:click={save}>{$t("apply")}</button>
         </div>
     </div>
 </div>
@@ -962,15 +1043,98 @@
         margin-top: 4px;
     }
 
-    .exalt-label {
-        color: var(--accent-gold, #c8a050);
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-    }
-
     .save-error {
         font-size: 0.78em;
         color: #ffb0b0;
+    }
+
+    .fixed-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 0.85em;
+        font-weight: 500;
+        color: var(--text-secondary);
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        vertical-align: middle;
+    }
+
+    .num-input:disabled,
+    .field-select:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    .picker-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 6px;
+    }
+
+    .picker-chip {
+        padding: 2px 8px;
+        font-size: 0.72em;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-base);
+        color: var(--text-secondary);
+    }
+
+    .picker-chip.active {
+        border-color: var(--accent-gold);
+        background: var(--accent-gold-dim);
+        color: var(--accent-gold);
+    }
+
+    .picker-search-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .picker-count {
+        font-size: 0.72em;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .picker-tag.tier-magical {
+        color: #8ab8ff;
+        border-color: rgba(79, 148, 255, 0.45);
+        background: rgba(79, 148, 255, 0.14);
+    }
+
+    .picker-tag.tier-plagued {
+        color: #d7a6ff;
+        border-color: rgba(184, 92, 255, 0.45);
+        background: rgba(184, 92, 255, 0.14);
+    }
+
+    .picker-tag.tier-plaguedTradeoff {
+        color: #ffb0aa;
+        border-color: rgba(224, 98, 91, 0.45);
+        background: rgba(224, 98, 91, 0.14);
+    }
+
+    .picker-tag.tier-facets {
+        color: #8ee5d4;
+        border-color: rgba(86, 198, 178, 0.45);
+        background: rgba(86, 198, 178, 0.13);
+    }
+
+    .picker-tag.tier-unique {
+        color: #f6cd6d;
+        border-color: rgba(240, 180, 41, 0.48);
+        background: rgba(240, 180, 41, 0.13);
+    }
+
+    .picker-tag.tier-old {
+        color: var(--text-muted);
     }
 </style>

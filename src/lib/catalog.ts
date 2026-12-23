@@ -8,10 +8,49 @@ import { writable } from "svelte/store";
 
 export const catalogLoaded = writable(false);
 
+export interface ItemStats {
+  kind: "weapon" | "armor" | "ring" | "gem" | "rune" | "consumable" | "tool";
+  subtype?: string;
+  upgradeLevel?: number;
+  dropLevel?: number;
+  requiredLevel?: number;
+  damage?: number;
+  poiseDamage?: number;
+  critChance?: string;
+  critDamage?: string;
+  damageType?: string;
+  focusCost?: number;
+  focusGain?: number | string;
+  handling?: string;
+  gemSlots?: number;
+  durability?: number;
+  weight?: number;
+  armor?: number;
+  poiseDefense?: number;
+  staminaRegen?: string;
+  armorSet?: string;
+  builtInRunes?: Array<{ guid: string; name: string; nameZh: string }>;
+  resistances?: string[];
+  activeStatsNote?: string;
+  enchantments?: string[];
+  gemEffects?: Array<{ slot: string; text: string }>;
+  runeType?: string;
+  appliesTo?: string;
+  attacks?: Array<{
+    damageType?: string;
+    damageMultiplier?: string;
+    poiseDamage?: string;
+    kickback?: string;
+  }>;
+  effects?: string[];
+}
+
 export interface AssetDetail {
   guid: string;
   name: string;
   displayName: string;
+  displayNameZh: string | null;
+  descriptionZh: string | null;
   bundle: string | null;
   scriptType: string | null;
   icon: string | null;
@@ -23,14 +62,26 @@ export interface AssetDetail {
   siteTitle?: string | null;
   targetKind?: string | null;
   targetSubkind?: string | null;
+  defaultLevel: number;
+  defaultRarity: number;
+  levelLocked: boolean;
+  rarityLocked: boolean;
+  stats: ItemStats | null;
 }
 
 export interface CatalogRow {
   guid: string;
   name: string;
   displayName: string;
+  displayNameZh: string | null;
   scriptType: string | null;
   icon: string | null;
+  defaultLevel: number;
+  defaultRarity: number;
+  levelLocked: boolean;
+  rarityLocked: boolean;
+  subtype?: string | null;
+  handling?: string | null;
 }
 
 export interface EquipmentTarget {
@@ -68,18 +119,33 @@ export interface CatalogEntryMeta {
   targetSubkind: string | null;
 }
 
+export type EnchantTier =
+  | "magical"
+  | "plagued"
+  | "plaguedTradeoff"
+  | "facets"
+  | "gems"
+  | "unique"
+  | "rings"
+  | "old";
+
 export interface ModifierDetail extends CatalogRow {
   modifierKind: string | null;
   title: string;
+  titleZh: string | null;
   modifierGroup: string | null;
   affectsStat: string | null;
   dropLevel: string | null;
   dropRate: string | null;
   onlyOnItems: string | null;
   effectText: string | null;
+  effectTextZh: string | null;
+  effectTextZhTpl: string | null;
   descriptionText: string | null;
+  descriptionZh: string | null;
   sourceText: string | null;
   isFacet: boolean;
+  enchantTier: EnchantTier | null;
   rollKind: "range" | "fixed" | "special" | null;
   rollMin: number | null;
   rollMax: number | null;
@@ -89,12 +155,47 @@ export interface ModifierDetail extends CatalogRow {
   rollText: string | null;
 }
 
+export function getLocalizedAssetName(
+  item: { displayName?: string | null; displayNameZh?: string | null; name?: string | null } | null | undefined,
+  loc: "zh" | "en",
+): string {
+  if (!item) return "";
+  if (loc === "zh" && item.displayNameZh) return item.displayNameZh;
+  return item.displayName || item.name || "";
+}
+
+export function getLocalizedModifierTitle(
+  mod: { titleZh?: string | null; displayNameZh?: string | null; title?: string | null; displayName?: string | null; name?: string | null } | null | undefined,
+  loc: "zh" | "en",
+): string {
+  if (!mod) return "";
+  if (loc === "zh") {
+    return mod.titleZh || mod.displayNameZh || mod.displayName || mod.title || mod.name || "";
+  }
+  return mod.displayName || mod.title || mod.name || "";
+}
+
+export function getLocalizedModifierEffect(
+  mod: { effectTextZh?: string | null; effectText?: string | null } | null | undefined,
+  loc: "zh" | "en",
+): string | null {
+  if (!mod) return null;
+  if (loc === "zh" && mod.effectTextZh) return mod.effectTextZh;
+  return mod.effectText ?? null;
+}
+
 export interface CompatibleEnchantmentRow extends ModifierDetail {
   sourceLabel: string | null;
   targetKind: string;
   targetSubkind: string | null;
   requiredHandling: string | null;
   restrictedToItemNames: string[];
+}
+
+export type EnchantmentCompatibility = "compatible" | "other_slot" | "unindexed";
+
+export interface AllEnchantmentRow extends CompatibleEnchantmentRow {
+  compatibility: EnchantmentCompatibility;
 }
 
 // ── Module state ──────────────────────────────────────────────────────────────
@@ -106,6 +207,12 @@ const iconCache = new Map<string, string | null>();
 const equipmentTargetCache = new Map<string, EquipmentTarget | null>();
 let assetQueryCount = 0;
 let hasCatalogV2Tables: boolean | null = null;
+let hasAssetZhCols: boolean | null = null;
+let hasAssetMetaCols: boolean | null = null;
+let hasAssetStatsCol: boolean | null = null;
+let hasModZhCols: boolean | null = null;
+let hasModTplCol: boolean | null = null;
+let hasAssetEnchantTierCol: boolean | null = null;
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 
@@ -213,6 +320,12 @@ async function _loadCatalog(): Promise<void> {
   iconCache.clear();
   equipmentTargetCache.clear();
   hasCatalogV2Tables = null;
+  hasAssetZhCols = null;
+  hasAssetMetaCols = null;
+  hasAssetStatsCol = null;
+  hasModZhCols = null;
+  hasModTplCol = null;
+  hasAssetEnchantTierCol = null;
   catalogLoaded.set(true);
 }
 
@@ -278,6 +391,60 @@ function ensureCatalogV2Tables(): boolean {
   return hasCatalogV2Tables;
 }
 
+function ensureAssetZhCols(): boolean {
+  if (hasAssetZhCols !== null) return hasAssetZhCols;
+  const cols = new Set(queryObjects("PRAGMA table_info(assets)").map((r) => String(r.name)));
+  hasAssetZhCols = cols.has("display_name_zh") && cols.has("description_zh");
+  return hasAssetZhCols;
+}
+
+function ensureAssetMetaCols(): boolean {
+  if (hasAssetMetaCols !== null) return hasAssetMetaCols;
+  const cols = new Set(queryObjects("PRAGMA table_info(assets)").map((r) => String(r.name)));
+  hasAssetMetaCols =
+    cols.has("default_level") &&
+    cols.has("default_rarity") &&
+    cols.has("level_locked") &&
+    cols.has("rarity_locked");
+  return hasAssetMetaCols;
+}
+
+function ensureAssetStatsCol(): boolean {
+  if (hasAssetStatsCol !== null) return hasAssetStatsCol;
+  const cols = new Set(queryObjects("PRAGMA table_info(assets)").map((r) => String(r.name)));
+  hasAssetStatsCol = cols.has("stats_json");
+  return hasAssetStatsCol;
+}
+
+function ensureModZhCols(): boolean {
+  if (hasModZhCols !== null) return hasModZhCols;
+  if (!ensureCatalogV2Tables()) {
+    hasModZhCols = false;
+    return false;
+  }
+  const cols = new Set(queryObjects("PRAGMA table_info(modifier_details)").map((r) => String(r.name)));
+  hasModZhCols = cols.has("title_zh") && cols.has("effect_text_zh") && cols.has("description_zh");
+  return hasModZhCols;
+}
+
+function ensureModTplCol(): boolean {
+  if (hasModTplCol !== null) return hasModTplCol;
+  if (!ensureCatalogV2Tables()) {
+    hasModTplCol = false;
+    return false;
+  }
+  const cols = new Set(queryObjects("PRAGMA table_info(modifier_details)").map((r) => String(r.name)));
+  hasModTplCol = cols.has("effect_text_zh_tpl");
+  return hasModTplCol;
+}
+
+function ensureAssetEnchantTierCol(): boolean {
+  if (hasAssetEnchantTierCol !== null) return hasAssetEnchantTierCol;
+  const cols = new Set(queryObjects("PRAGMA table_info(assets)").map((r) => String(r.name)));
+  hasAssetEnchantTierCol = cols.has("enchant_tier");
+  return hasAssetEnchantTierCol;
+}
+
 // ── Row mapping helpers ──────────────────────────────────────────────────────
 
 function str(v: SqlValue): string {
@@ -306,8 +473,15 @@ function mapCatalogRow(row: Row): CatalogRow {
     guid: String(row.asset_guid),
     name: str(row.name),
     displayName: str(row.display_name),
+    displayNameZh: strOrNull(row.display_name_zh),
     scriptType: strOrNull(row.script_type),
     icon: iconFromRow(row),
+    defaultLevel: numOrNull(row.default_level) ?? 1,
+    defaultRarity: numOrNull(row.default_rarity) ?? 0,
+    levelLocked: row.level_locked === 1,
+    rarityLocked: row.rarity_locked === 1,
+    subtype: strOrNull(row.stats_subtype),
+    handling: strOrNull(row.stats_handling),
   };
 }
 
@@ -328,15 +502,25 @@ export function searchCatalog(
 ): CatalogRow[] {
   if (!db) return [];
 
+  const zh = ensureAssetZhCols();
+  const meta = ensureAssetMetaCols();
   const conditions: string[] = [];
   const params: (string | number)[] = [];
 
   if (query) {
-    conditions.push(
-      "(display_name LIKE ? OR name LIKE ? OR CAST(asset_guid AS TEXT) LIKE ?)",
-    );
-    const like = `%${query}%`;
-    params.push(like, like, like);
+    if (zh) {
+      conditions.push(
+        "(display_name_zh LIKE ? OR display_name LIKE ? OR name LIKE ? OR CAST(asset_guid AS TEXT) LIKE ?)",
+      );
+      const like = `%${query}%`;
+      params.push(like, like, like, like);
+    } else {
+      conditions.push(
+        "(display_name LIKE ? OR name LIKE ? OR CAST(asset_guid AS TEXT) LIKE ?)",
+      );
+      const like = `%${query}%`;
+      params.push(like, like, like);
+    }
   }
   if (scriptType) {
     conditions.push("script_type = ?");
@@ -345,8 +529,14 @@ export function searchCatalog(
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   params.push(limit);
 
+  const zhSelect = zh ? ", display_name_zh" : "";
+  const metaSelect = meta ? ", default_level, default_rarity, level_locked, rarity_locked" : "";
+  const hasStats = ensureAssetStatsCol();
+  const statsSelect = hasStats
+    ? ", json_extract(stats_json, '$.subtype') AS stats_subtype, json_extract(stats_json, '$.handling') AS stats_handling"
+    : "";
   return queryObjects(
-    `SELECT asset_guid, name, display_name, script_type, icon_png FROM assets ${where} LIMIT ?`,
+    `SELECT asset_guid, name, display_name${zhSelect}${metaSelect}${statsSelect}, script_type, icon_png FROM assets ${where} LIMIT ?`,
     params,
   ).map(mapCatalogRow);
 }
@@ -367,9 +557,15 @@ export function getAssetByGuid(guid: string): AssetDetail | null {
   }
 
   assetQueryCount += 1;
+  const zh = ensureAssetZhCols();
+  const meta = ensureAssetMetaCols();
+  const hasStats = ensureAssetStatsCol();
+  const zhSelect = zh ? ", display_name_zh, description_zh" : "";
+  const metaSelect = meta ? ", default_level, default_rarity, level_locked, rarity_locked" : "";
+  const statsSelect = hasStats ? ", stats_json" : "";
   const row = queryObjects(
     `SELECT
-      asset_guid, name, display_name, bundle, script_type, icon_png,
+      asset_guid, name, display_name${zhSelect}${metaSelect}${statsSelect}, bundle, script_type, icon_png,
       data, entry_version, has_site_match, site_path, site_category,
       site_title, target_kind, target_subkind
      FROM assets
@@ -381,12 +577,23 @@ export function getAssetByGuid(guid: string): AssetDetail | null {
     return null;
   }
 
+  let parsedStats: ItemStats | null = null;
+  if (typeof row.stats_json === "string" && row.stats_json) {
+    try {
+      parsedStats = JSON.parse(row.stats_json) as ItemStats;
+    } catch {
+      parsedStats = null;
+    }
+  }
+
   const entryVersion =
     row.entry_version === "v1" || row.entry_version === "v2" ? row.entry_version : null;
   const result: AssetDetail = {
     guid: String(row.asset_guid),
     name: str(row.name),
     displayName: str(row.display_name),
+    displayNameZh: strOrNull(row.display_name_zh),
+    descriptionZh: strOrNull(row.description_zh),
     bundle: strOrNull(row.bundle),
     scriptType: strOrNull(row.script_type),
     icon: iconFromRow(row),
@@ -398,6 +605,11 @@ export function getAssetByGuid(guid: string): AssetDetail | null {
     siteTitle: strOrNull(row.site_title),
     targetKind: strOrNull(row.target_kind),
     targetSubkind: strOrNull(row.target_subkind),
+    defaultLevel: numOrNull(row.default_level) ?? 1,
+    defaultRarity: numOrNull(row.default_rarity) ?? 0,
+    levelLocked: row.level_locked === 1,
+    rarityLocked: row.rarity_locked === 1,
+    stats: parsedStats,
   };
 
   assetCache.set(guid, result);
@@ -588,16 +800,28 @@ export function getModifierDetailByGuid(guid: string): ModifierDetail | null {
     return null;
   }
 
+  const zh = ensureAssetZhCols();
+  const modZh = ensureModZhCols();
+  const modTpl = ensureModTplCol();
+  const hasTier = ensureAssetEnchantTierCol();
+  const zhAssetSelect = zh ? "a.display_name_zh," : "";
+  const tierAssetSelect = hasTier ? "a.enchant_tier," : "";
+  const zhModSelect = modZh ? "md.title_zh, md.effect_text_zh, md.description_zh," : "";
+  const tplModSelect = modTpl ? "md.effect_text_zh_tpl," : "";
   const row = queryObjects(
     `
     SELECT
       a.asset_guid,
       a.name,
       a.display_name,
+      ${zhAssetSelect}
+      ${tierAssetSelect}
       a.script_type,
       a.icon_png,
       md.modifier_kind,
       md.title,
+      ${zhModSelect}
+      ${tplModSelect}
       md.modifier_group,
       md.affects_stat,
       md.drop_level,
@@ -631,15 +855,20 @@ export function getModifierDetailByGuid(guid: string): ModifierDetail | null {
     ...mapCatalogRow(row),
     modifierKind: strOrNull(row.modifier_kind),
     title: str(row.title),
+    titleZh: strOrNull(row.title_zh),
     modifierGroup: strOrNull(row.modifier_group),
     affectsStat: strOrNull(row.affects_stat),
     dropLevel: strOrNull(row.drop_level),
     dropRate: strOrNull(row.drop_rate),
     onlyOnItems,
     effectText: strOrNull(row.effect_text),
+    effectTextZh: strOrNull(row.effect_text_zh),
+    effectTextZhTpl: strOrNull(row.effect_text_zh_tpl),
     descriptionText: strOrNull(row.description_text),
+    descriptionZh: strOrNull(row.description_zh),
     sourceText: strOrNull(row.source_text),
     isFacet: onlyOnItems !== null && onlyOnItems !== "Regular Item",
+    enchantTier: strOrNull(row.enchant_tier) as EnchantTier | null,
     rollKind: strOrNull(row.roll_kind) as ModifierDetail["rollKind"],
     rollMin: numOrNull(row.roll_min),
     rollMax: numOrNull(row.roll_max),
@@ -656,7 +885,7 @@ const RESTRICTION_DELIM = "\x1F";
 export function searchCompatibleEnchantmentsForAsset(
   guid: string,
   query: string,
-  limit = 50,
+  limit = 300,
 ): CompatibleEnchantmentRow[] {
   if (!db || !ensureCatalogV2Tables()) {
     return [];
@@ -707,13 +936,28 @@ export function searchCompatibleEnchantmentsForAsset(
     params.push(target.targetSubkind ?? "", target.handling ?? "");
   }
 
+  const zh = ensureAssetZhCols();
+  const modZh = ensureModZhCols();
+  const modTpl = ensureModTplCol();
+  const hasTier = ensureAssetEnchantTierCol();
+
   if (query.trim()) {
     const like = `%${query.trim()}%`;
-    conditions.push("(a.display_name LIKE ? OR a.name LIKE ? OR md.title LIKE ? OR md.effect_text LIKE ?)");
-    params.push(like, like, like, like);
+    if (zh && modZh) {
+      conditions.push("(a.display_name_zh LIKE ? OR md.title_zh LIKE ? OR md.effect_text_zh LIKE ? OR a.display_name LIKE ? OR a.name LIKE ? OR md.title LIKE ? OR md.effect_text LIKE ?)");
+      params.push(like, like, like, like, like, like, like);
+    } else {
+      conditions.push("(a.display_name LIKE ? OR a.name LIKE ? OR md.title LIKE ? OR md.effect_text LIKE ?)");
+      params.push(like, like, like, like);
+    }
   }
 
   params.push(limit);
+
+  const zhAssetSel = zh ? "a.display_name_zh," : "";
+  const tierAssetSel = hasTier ? "a.enchant_tier," : "";
+  const zhModSel = modZh ? "md.title_zh, md.effect_text_zh, md.description_zh," : "";
+  const tplModSel = modTpl ? "md.effect_text_zh_tpl," : "";
 
   return queryObjects(
     `
@@ -721,10 +965,14 @@ export function searchCompatibleEnchantmentsForAsset(
       a.asset_guid,
       a.name,
       a.display_name,
+      ${zhAssetSel}
+      ${tierAssetSel}
       a.script_type,
       a.icon_png,
       md.modifier_kind,
       md.title,
+      ${zhModSel}
+      ${tplModSel}
       md.modifier_group,
       md.affects_stat,
       md.drop_level,
@@ -757,10 +1005,14 @@ export function searchCompatibleEnchantmentsForAsset(
       a.asset_guid,
       a.name,
       a.display_name,
+      ${zhAssetSel}
+      ${tierAssetSel}
       a.script_type,
       a.icon_png,
       md.modifier_kind,
       md.title,
+      ${zhModSel}
+      ${tplModSel}
       md.modifier_group,
       md.affects_stat,
       md.drop_level,
@@ -798,13 +1050,17 @@ export function searchCompatibleEnchantmentsForAsset(
       ...mapCatalogRow(row),
       modifierKind: strOrNull(row.modifier_kind),
       title: str(row.title),
+      titleZh: strOrNull(row.title_zh),
       modifierGroup: strOrNull(row.modifier_group),
       affectsStat: strOrNull(row.affects_stat),
       dropLevel: strOrNull(row.drop_level),
       dropRate: strOrNull(row.drop_rate),
       onlyOnItems,
       effectText: strOrNull(row.effect_text),
+      effectTextZh: strOrNull(row.effect_text_zh),
+      effectTextZhTpl: strOrNull(row.effect_text_zh_tpl),
       descriptionText: strOrNull(row.description_text),
+      descriptionZh: strOrNull(row.description_zh),
       sourceText: strOrNull(row.source_text),
       sourceLabel: strOrNull(row.source_label),
       targetKind: str(row.target_kind),
@@ -812,6 +1068,7 @@ export function searchCompatibleEnchantmentsForAsset(
       requiredHandling: strOrNull(row.required_handling),
       restrictedToItemNames,
       isFacet: onlyOnItems !== null && onlyOnItems !== "Regular Item",
+      enchantTier: strOrNull(row.enchant_tier) as EnchantTier | null,
       rollKind: strOrNull(row.roll_kind) as ModifierDetail["rollKind"],
       rollMin: numOrNull(row.roll_min),
       rollMax: numOrNull(row.roll_max),
@@ -820,6 +1077,148 @@ export function searchCompatibleEnchantmentsForAsset(
       rollIsNegative: row.roll_is_negative === 1,
       rollText: strOrNull(row.roll_text),
     };
+  });
+}
+
+export function searchAllEnchantments(
+  query: string,
+  assetGuid: string,
+  limit = 700,
+): AllEnchantmentRow[] {
+  if (!db) return [];
+
+  const compatibleSet = new Set(
+    assetGuid
+      ? searchCompatibleEnchantmentsForAsset(assetGuid, "", 500).map((row) => row.guid)
+      : [],
+  );
+  const hasV2 = ensureCatalogV2Tables();
+  const zh = ensureAssetZhCols();
+  const modZh = hasV2 && ensureModZhCols();
+  const modTpl = hasV2 && ensureModTplCol();
+  const hasTier = ensureAssetEnchantTierCol();
+
+  const conditions = ["a.script_type = 'EnchantmentDataAsset'"];
+  const params: Array<string | number | bigint> = [];
+
+  if (query.trim()) {
+    const like = `%${query.trim()}%`;
+    if (hasV2 && zh && modZh) {
+      conditions.push("(a.display_name_zh LIKE ? OR md.title_zh LIKE ? OR md.effect_text_zh LIKE ? OR a.display_name LIKE ? OR a.name LIKE ? OR md.title LIKE ? OR md.effect_text LIKE ?)");
+      params.push(like, like, like, like, like, like, like);
+    } else if (zh) {
+      conditions.push("(a.display_name_zh LIKE ? OR a.display_name LIKE ? OR a.name LIKE ?)");
+      params.push(like, like, like);
+    } else {
+      conditions.push("(a.display_name LIKE ? OR a.name LIKE ?)");
+      params.push(like, like);
+    }
+  }
+  params.push(limit);
+
+  const zhAssetSel = zh ? "a.display_name_zh," : "";
+  const tierAssetSel = hasTier ? "a.enchant_tier," : "";
+  const modSelect = hasV2
+    ? `
+      md.asset_guid AS md_guid,
+      md.modifier_kind,
+      md.title,
+      ${modZh ? "md.title_zh, md.effect_text_zh, md.description_zh," : ""}
+      ${modTpl ? "md.effect_text_zh_tpl," : ""}
+      md.modifier_group,
+      md.affects_stat,
+      md.drop_level,
+      md.drop_rate,
+      md.only_on_items,
+      md.effect_text,
+      md.description_text,
+      md.source_text,
+      md.roll_kind,
+      md.roll_min,
+      md.roll_max,
+      md.roll_value,
+      md.roll_unit,
+      md.roll_is_negative,
+      md.roll_text
+    `
+    : "NULL AS md_guid";
+  const joinSql = hasV2 ? "LEFT JOIN modifier_details md ON md.asset_guid = a.asset_guid" : "";
+
+  const rows = queryObjects(
+    `
+    SELECT
+      a.asset_guid,
+      a.name,
+      a.display_name,
+      ${zhAssetSel}
+      ${tierAssetSel}
+      a.script_type,
+      a.icon_png,
+      ${modSelect}
+    FROM assets a
+    ${joinSql}
+    WHERE ${conditions.join(" AND ")}
+    LIMIT ?
+    `,
+    params,
+  );
+
+  const mapped: AllEnchantmentRow[] = rows.map((row) => {
+    const guid = String(row.asset_guid);
+    const hasMd = row.md_guid != null;
+    const onlyOnItems = strOrNull(row.only_on_items);
+    const compatibility: EnchantmentCompatibility = compatibleSet.has(guid)
+      ? "compatible"
+      : hasMd
+        ? "other_slot"
+        : "unindexed";
+
+    return {
+      ...mapCatalogRow(row),
+      modifierKind: strOrNull(row.modifier_kind) ?? "enchantment",
+      title: str(row.title) || str(row.display_name) || str(row.name),
+      titleZh: strOrNull(row.title_zh) ?? strOrNull(row.display_name_zh),
+      modifierGroup: strOrNull(row.modifier_group),
+      affectsStat: strOrNull(row.affects_stat),
+      dropLevel: strOrNull(row.drop_level),
+      dropRate: strOrNull(row.drop_rate),
+      onlyOnItems,
+      effectText: strOrNull(row.effect_text),
+      effectTextZh: strOrNull(row.effect_text_zh),
+      effectTextZhTpl: strOrNull(row.effect_text_zh_tpl),
+      descriptionText: strOrNull(row.description_text),
+      descriptionZh: strOrNull(row.description_zh),
+      sourceText: strOrNull(row.source_text),
+      sourceLabel: null,
+      targetKind: "",
+      targetSubkind: null,
+      requiredHandling: null,
+      restrictedToItemNames: [],
+      isFacet: onlyOnItems !== null && onlyOnItems !== "Regular Item",
+      enchantTier: strOrNull(row.enchant_tier) as EnchantTier | null,
+      rollKind: strOrNull(row.roll_kind) as ModifierDetail["rollKind"],
+      rollMin: numOrNull(row.roll_min),
+      rollMax: numOrNull(row.roll_max),
+      rollValue: numOrNull(row.roll_value),
+      rollUnit: strOrNull(row.roll_unit),
+      rollIsNegative: row.roll_is_negative === 1,
+      rollText: strOrNull(row.roll_text),
+      compatibility,
+    };
+  });
+
+  const order: Record<EnchantmentCompatibility, number> = {
+    compatible: 0,
+    other_slot: 1,
+    unindexed: 2,
+  };
+  return mapped.sort((a, b) => {
+    if (order[a.compatibility] !== order[b.compatibility]) {
+      return order[a.compatibility] - order[b.compatibility];
+    }
+    const nameA = a.titleZh || a.displayNameZh || a.displayName || a.name;
+    const nameB = b.titleZh || b.displayNameZh || b.displayName || b.name;
+    return nameA.localeCompare(nameB, "zh-CN");
   });
 }
 
@@ -845,12 +1244,15 @@ export function getPreexistingModifiersForAsset(
   }
   params.push(limit);
 
+  const zh = ensureAssetZhCols();
+  const zhSel = zh ? "a.display_name_zh," : "";
   return queryObjects(
     `
     SELECT
       a.asset_guid,
       a.name,
       a.display_name,
+      ${zhSel}
       a.script_type,
       a.icon_png,
       iml.modifier_kind,
@@ -882,6 +1284,12 @@ export function __resetCatalogTestState(): void {
   equipmentTargetCache.clear();
   assetQueryCount = 0;
   hasCatalogV2Tables = null;
+  hasAssetZhCols = null;
+  hasAssetMetaCols = null;
+  hasAssetStatsCol = null;
+  hasModZhCols = null;
+  hasModTplCol = null;
+  hasAssetEnchantTierCol = null;
 }
 
 export function __getCatalogTestState(): {

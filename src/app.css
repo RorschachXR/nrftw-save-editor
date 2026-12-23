@@ -1,11 +1,51 @@
 :root {
-  font-family: system-ui, -apple-system, sans-serif;
-  --font-mono: "Cascadia Code", "Fira Mono", monospace;
+  --font-sans: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", Georgia, "Times New Roman", serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Fira Mono", Consolas, monospace;
+
+  /* 3-tier dark obsidian/umber palette tuned for WCAG AA contrast */
+  --bg-base: #120e0b;
+  --bg-primary: #16110d;
+  --bg-panel: #1d1712;
+  --bg-card: #261e17;
+  --bg-elevated: #31271e;
+  --bg-hover: #382c21;
+
+  --border-subtle: #35291e;
+  --border-color: #4a3928;
+  --border-strong: #6b5239;
+
+  --accent-gold: #d6aa55;
+  --accent-gold-hover: #e5be6d;
+  --accent-gold-dim: rgba(214, 170, 85, 0.14);
+  --accent-success: #4eb882;
+  --accent-success-dim: rgba(78, 184, 130, 0.14);
+  --accent-danger: #e0625b;
+  --accent-danger-dim: rgba(224, 98, 91, 0.14);
+  --accent-info: #6cb4ee;
+  --accent-info-dim: rgba(108, 180, 238, 0.12);
+
+  --text-primary: #f2e8d5;
+  --text-secondary: #b9a58b;
+  --text-muted: #8c7a64;
+
+  --rarity-white: #c8c8c8;
+  --rarity-blue: #4f94ff;
+  --rarity-purple: #b85cff;
+  --rarity-gold: #f0b429;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+
+  font-family: var(--font-sans);
   line-height: 1.5;
   font-weight: 400;
   color-scheme: dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color: var(--text-primary);
+  background-color: var(--bg-base);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -19,6 +59,8 @@
 body {
   margin: 0;
   overflow: hidden;
+  background: var(--bg-base);
+  color: var(--text-primary);
 }
 
 #app {
@@ -32,6 +74,20 @@ button {
   color: inherit;
 }
 
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+/* Tabular numbers for stats, prices, levels, GUIDs */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Hide number input spinners globally */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
@@ -40,4 +96,33 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
+}
+
+/* Subtle dark scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

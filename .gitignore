@@ -31,3 +31,13 @@ cache/
 public/catalog.raw.db
 test-results/
 archive/
+
+# Local assistant docs
+AGENTS.md
+PROGRESS.md
+
+# Live bridge build intermediates (keep prebuilt Release DLL)
+live-bridge/obj/
+live-bridge/bin/Debug/
+live-bridge/bin/**/*.pdb
+live-bridge/bin/**/*.deps.json

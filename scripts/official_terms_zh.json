@@ -1,0 +1,1234 @@
+{
+  "classes.berserkerName": {
+    "en": "Berserker",
+    "zh": "狂战士"
+  },
+  "classes.bruteName": {
+    "en": "Brute",
+    "zh": "蛮兵"
+  },
+  "classes.mysticName": {
+    "en": "Mystic",
+    "zh": "神秘"
+  },
+  "classes.noneName": {
+    "en": "None",
+    "zh": "无"
+  },
+  "classes.plaguebearerName": {
+    "en": "Plaguebearer",
+    "zh": "瘟疫使者"
+  },
+  "keywords.facets.armorIncreased1.Description": {
+    "en": "Armor increased\nPoise Defense reduced",
+    "zh": "护甲增加\n韧性防御减少"
+  },
+  "keywords.facets.armorIncreased1.Name": {
+    "en": "Bulky",
+    "zh": "厚重"
+  },
+  "keywords.facets.armorIncreased2.Description": {
+    "en": "Armor increased\nWeight increased",
+    "zh": "护甲增加\n重量增加"
+  },
+  "keywords.facets.armorIncreased2.Name": {
+    "en": "Dense",
+    "zh": "坚实"
+  },
+  "keywords.facets.attackSpeedIncreased1.Description": {
+    "en": "Attack Speed increased\nDamage reduced",
+    "zh": "攻击速度增加\n伤害减少"
+  },
+  "keywords.facets.attackSpeedIncreased1.Name": {
+    "en": "Quick",
+    "zh": "迅捷"
+  },
+  "keywords.facets.attackSpeedIncreased2.Description": {
+    "en": "Attack Speed increased\nStamina Regen reduced",
+    "zh": "攻击速度增加\n体力恢复减少"
+  },
+  "keywords.facets.attackSpeedIncreased2.Name": {
+    "en": "Rapid",
+    "zh": "急速"
+  },
+  "keywords.facets.attackStaminaCostDecreased1.Description": {
+    "en": "Stamina Cost reduced\nFocus Gain reduced",
+    "zh": "体力消耗减少\n专注获取率降低"
+  },
+  "keywords.facets.attackStaminaCostDecreased1.Name": {
+    "en": "Nimble",
+    "zh": "灵巧"
+  },
+  "keywords.facets.criticalChanceIncreased1.Description": {
+    "en": "Critical Chance increased\nPoise Damage reduced",
+    "zh": "暴击几率增加\n韧性伤害减少"
+  },
+  "keywords.facets.criticalChanceIncreased1.Name": {
+    "en": "Keen",
+    "zh": "锐利"
+  },
+  "keywords.facets.criticalChanceIncreased2.Description": {
+    "en": "Critical Chance increased\nDurability reduced",
+    "zh": "暴击几率增加\n耐久值减少"
+  },
+  "keywords.facets.criticalChanceIncreased2.Name": {
+    "en": "Razor",
+    "zh": "锋锐"
+  },
+  "keywords.facets.criticalDamageDisabled.Description": {
+    "en": "Damage increased\nPoise Damage increased\nCritical Chance removed",
+    "zh": "伤害增加\n韧性伤害增加\n移除暴击几率"
+  },
+  "keywords.facets.criticalDamageDisabled.Name": {
+    "en": "Reliable",
+    "zh": "稳健"
+  },
+  "keywords.facets.criticalDamageIncreased1.Description": {
+    "en": "Critical Damage increased\nDamage reduced",
+    "zh": "暴击伤害增加\n伤害减少"
+  },
+  "keywords.facets.criticalDamageIncreased1.Name": {
+    "en": "Sharp",
+    "zh": "锋利"
+  },
+  "keywords.facets.damageIncreased1.Description": {
+    "en": "Damage increased\nAttack Stamina Cost increased",
+    "zh": "伤害增加\n攻击体力消耗增加"
+  },
+  "keywords.facets.damageIncreased1.Name": {
+    "en": "Heavy",
+    "zh": "沉重"
+  },
+  "keywords.facets.damageIncreased2.Description": {
+    "en": "Damage increased\nFocus Gain reduced",
+    "zh": "伤害增加\n专注获取率降低"
+  },
+  "keywords.facets.damageIncreased2.Name": {
+    "en": "Mundane",
+    "zh": "凡庸"
+  },
+  "keywords.facets.damageIncreased3.Description": {
+    "en": "Damage increased\nAttack Speed reduced",
+    "zh": "伤害增加\n攻击速度降低"
+  },
+  "keywords.facets.damageIncreased3.Name": {
+    "en": "Clumsy",
+    "zh": "笨拙"
+  },
+  "keywords.facets.durabilityDisabled.Description": {
+    "en": "Durability removed",
+    "zh": "移除耐久值"
+  },
+  "keywords.facets.durabilityDisabled.Name": {
+    "en": "Indestructible",
+    "zh": "坚不可摧"
+  },
+  "keywords.facets.durabilityIncreased.Description": {
+    "en": "Durability increased\nFocus Gain reduced",
+    "zh": "耐久值提高\n专注获取率降低"
+  },
+  "keywords.facets.durabilityIncreased.Name": {
+    "en": "Durable",
+    "zh": "耐用"
+  },
+  "keywords.facets.fireDamageOverride.Description": {
+    "en": "Gain Fire Infusion\nDamage reduced",
+    "zh": "获得火焰注入\n伤害减少"
+  },
+  "keywords.facets.fireDamageOverride.Name": {
+    "en": "Flaming",
+    "zh": "炽焰"
+  },
+  "keywords.facets.fireResistanceIncreased.Description": {
+    "en": "Fire Resistance increased\nWeight increased",
+    "zh": "火焰抗性增加\n重量增加"
+  },
+  "keywords.facets.fireResistanceIncreased.Name": {
+    "en": "Fireproof",
+    "zh": "防火"
+  },
+  "keywords.facets.focusGainIncreased2.Description": {
+    "en": "Focus Gain increased\nStamina Regen reduced",
+    "zh": "专注获取率提高\n体力恢复减少"
+  },
+  "keywords.facets.focusGainIncreased2.Name": {
+    "en": "Mystic",
+    "zh": "神秘"
+  },
+  "keywords.facets.focusGainOnBlockIncreased1.Description": {
+    "en": "Focus Gain increased\nPoise Damage reduced",
+    "zh": "专注获取率提高\n韧性伤害减少"
+  },
+  "keywords.facets.focusGainOnBlockIncreased1.Name": {
+    "en": "Meditative",
+    "zh": "冥想"
+  },
+  "keywords.facets.focusGainOnHitIncreased1.Description": {
+    "en": "Focus Gain increased\nStamina Cost increased",
+    "zh": "专注获取率增加\n体力消耗增加"
+  },
+  "keywords.facets.focusGainOnHitIncreased1.Name": {
+    "en": "Ritualistic",
+    "zh": "仪式"
+  },
+  "keywords.facets.iceDamageOverride.Description": {
+    "en": "Gain Ice Infusion\nDamage reduced",
+    "zh": "获得寒冷注入\n伤害减少"
+  },
+  "keywords.facets.iceDamageOverride.Name": {
+    "en": "Frigid",
+    "zh": "霜寒"
+  },
+  "keywords.facets.iceResistanceIncreased.Description": {
+    "en": "Ice Resistance increased\nWeight increased",
+    "zh": "寒冷抗性增加\n重量增加"
+  },
+  "keywords.facets.iceResistanceIncreased.Name": {
+    "en": "Frostwoven",
+    "zh": "霜织"
+  },
+  "keywords.facets.lightningDamageOverride.Description": {
+    "en": "Gain Lightning Infusion\nDamage reduced",
+    "zh": "获得闪电注入\n伤害减少"
+  },
+  "keywords.facets.lightningDamageOverride.Name": {
+    "en": "Voltaic",
+    "zh": "电涌"
+  },
+  "keywords.facets.lightningResistanceIncreased.Description": {
+    "en": "Lightning Resistance increased\nWeight increased",
+    "zh": "闪电抗性增加\n重量增加"
+  },
+  "keywords.facets.lightningResistanceIncreased.Name": {
+    "en": "Insulated",
+    "zh": "绝缘"
+  },
+  "keywords.facets.movementSpeedIncreased.Description": {
+    "en": "Movement Speed increased\nStamina Regen reduced",
+    "zh": "移动速度增加\n体力恢复减少"
+  },
+  "keywords.facets.movementSpeedIncreased.Name": {
+    "en": "Frantic",
+    "zh": "狂躁"
+  },
+  "keywords.facets.plagueDamageOverride.Description": {
+    "en": "Gain Plague Infusion\nDamage reduced",
+    "zh": "获得瘟疫注入\n伤害减少"
+  },
+  "keywords.facets.plagueDamageOverride.Name": {
+    "en": "Festering",
+    "zh": "腐化"
+  },
+  "keywords.facets.plagueResistanceIncreased.Description": {
+    "en": "Plague Resistance increased\nWeight increased",
+    "zh": "瘟疫抗性增加\n重量增加"
+  },
+  "keywords.facets.plagueResistanceIncreased.Name": {
+    "en": "Purified",
+    "zh": "净化"
+  },
+  "keywords.facets.poiseDamageIncreased1.Description": {
+    "en": "Poise Damage increased\nFocus Gain reduced",
+    "zh": "韧性伤害增加\n专注获取率降低"
+  },
+  "keywords.facets.poiseDamageIncreased1.Name": {
+    "en": "Blunt",
+    "zh": "钝重"
+  },
+  "keywords.facets.poiseDefenseIncreased1.Description": {
+    "en": "Poise Defense increased\nStamina Regen reduced",
+    "zh": "韧性防御增加\n体力恢复减少"
+  },
+  "keywords.facets.poiseDefenseIncreased1.Name": {
+    "en": "Stable",
+    "zh": "稳固"
+  },
+  "keywords.facets.staminaRegenIncreased1.Description": {
+    "en": "Stamina Regen increased\nFocus Gain reduced",
+    "zh": "体力恢复增加\n专注获取率降低"
+  },
+  "keywords.facets.staminaRegenIncreased1.Name": {
+    "en": "Agile",
+    "zh": "敏捷"
+  },
+  "keywords.triggers.fatality.Description": {
+    "en": "Triggers when a character is killed with Charged Attack or Rune Attack",
+    "zh": "使用蓄力攻击或符文攻击击杀角色时触发"
+  },
+  "keywords.triggers.fatality.Name": {
+    "en": "Fatality",
+    "zh": "致命伤"
+  },
+  "keywords.triggers.lowHealth.Description": {
+    "en": "Is active when a character is below 50% Health",
+    "zh": "当角色生命值低于50%时激活"
+  },
+  "keywords.triggers.lowHealth.Name": {
+    "en": "Low Health",
+    "zh": "生命值低"
+  },
+  "ui.activityScreen.maxPins": {
+    "en": "Max pins reached",
+    "zh": "已达固定项上限"
+  },
+  "ui.activityScreen.pinToLog": {
+    "en": "Pin to HUD Log",
+    "zh": "固定至HUD日志"
+  },
+  "ui.activityScreen.progressLabel": {
+    "en": "Progress:",
+    "zh": "进度："
+  },
+  "ui.activityScreen.targetCountLabel": {
+    "en": "Amount",
+    "zh": "数量"
+  },
+  "ui.activityScreen.targetEnemyLocationLabel": {
+    "en": "Location",
+    "zh": "地点"
+  },
+  "ui.activityScreen.targetEnemyTypeLabel": {
+    "en": "Target",
+    "zh": "目标"
+  },
+  "ui.activityScreen.targetWeaponTypeLabel": {
+    "en": "Weapon",
+    "zh": "武器"
+  },
+  "ui.activityScreen.unpinToLog": {
+    "en": "Unpin from HUD Log",
+    "zh": "从HUD日志解除固定"
+  },
+  "ui.activityVendorScreen.kill": {
+    "en": "Kill {0}",
+    "zh": "杀死{0}"
+  },
+  "ui.activityVendorScreen.kills": {
+    "en": "Kills",
+    "zh": "击杀"
+  },
+  "ui.activityVendorScreen.use": {
+    "en": "Use {0}",
+    "zh": "使用{0}"
+  },
+  "ui.comfortSystem.bare": {
+    "en": "Bare",
+    "zh": "简约"
+  },
+  "ui.comfortSystem.baseScore": {
+    "en": "Base Score",
+    "zh": "基础得分"
+  },
+  "ui.comfortSystem.basic": {
+    "en": "Basic",
+    "zh": "基本"
+  },
+  "ui.comfortSystem.buffsApplied": {
+    "en": "Buffs Applied",
+    "zh": "已应用增益"
+  },
+  "ui.comfortSystem.categories": {
+    "en": "Categories",
+    "zh": "类别"
+  },
+  "ui.comfortSystem.category.bedding": {
+    "en": "Bedding",
+    "zh": "寝具"
+  },
+  "ui.comfortSystem.category.decoration": {
+    "en": "Decoration",
+    "zh": "装饰"
+  },
+  "ui.comfortSystem.category.lighting": {
+    "en": "Lighting",
+    "zh": "照明"
+  },
+  "ui.comfortSystem.category.nature": {
+    "en": "Nature",
+    "zh": "自然"
+  },
+  "ui.comfortSystem.category.seating": {
+    "en": "Seating",
+    "zh": "座椅"
+  },
+  "ui.comfortSystem.category.storage": {
+    "en": "Storage",
+    "zh": "储物"
+  },
+  "ui.comfortSystem.category.table": {
+    "en": "Table",
+    "zh": "桌子"
+  },
+  "ui.comfortSystem.category.utility": {
+    "en": "Utility",
+    "zh": "实用设施"
+  },
+  "ui.comfortSystem.categoryVariety": {
+    "en": "Category Variety",
+    "zh": "种类多样性"
+  },
+  "ui.comfortSystem.comfort": {
+    "en": "Comfort",
+    "zh": "舒适度"
+  },
+  "ui.comfortSystem.comfortGrade": {
+    "en": "Comfort Grade",
+    "zh": "舒适度等级"
+  },
+  "ui.comfortSystem.comfortable": {
+    "en": "Comfortable",
+    "zh": "舒适"
+  },
+  "ui.comfortSystem.cozy": {
+    "en": "Cozy",
+    "zh": "温馨"
+  },
+  "ui.comfortSystem.finalScore": {
+    "en": "Final Score",
+    "zh": "最终得分"
+  },
+  "ui.comfortSystem.itemVariety": {
+    "en": "Item Variety",
+    "zh": "物品多样性"
+  },
+  "ui.comfortSystem.itemsPlaced": {
+    "en": "Items Placed",
+    "zh": "已放置的物品"
+  },
+  "ui.comfortSystem.luxurious": {
+    "en": "Luxurious",
+    "zh": "豪华"
+  },
+  "ui.comfortSystem.noBuffs": {
+    "en": "No Buffs Applied",
+    "zh": "未应用增益"
+  },
+  "ui.comfortSystem.opulent": {
+    "en": "Opulent",
+    "zh": "奢华"
+  },
+  "ui.comfortSystem.qualityBonus": {
+    "en": "Quality Bonus",
+    "zh": "质量加成"
+  },
+  "ui.comfortSystem.tier1": {
+    "en": "[StatMaxHealth] <b>Max Health</b> increased by {0}",
+    "zh": "[StatMaxHealth]<b>最大生命值</b>增加{0}"
+  },
+  "ui.comfortSystem.tier2": {
+    "en": "[StatMaxHealth] <b>Max Health</b> increased by {0}\n[StatMaxStamina] <b>Max Stamina</b> increased by {1}",
+    "zh": "[StatMaxHealth]<b>最大生命值</b>增加{0}\n[StatMaxStamina]<b>最大体力</b>增加{1}"
+  },
+  "ui.comfortSystem.tier3": {
+    "en": "[StatMaxHealth] <b>Max Health</b> increased by {0}\n[StatMaxStamina] <b>Max Stamina</b> increased by {1}\n[StatMaxFocus] <b>Max Focus</b> increased by {2}",
+    "zh": "[StatMaxHealth]<b>最大生命值</b>增加{0}\n[StatMaxStamina]<b>最大体力</b>增加{1}\n[StatMaxFocus]<b>最大专注</b>增加{2}"
+  },
+  "ui.comfortSystem.typeFilling": {
+    "en": "{0}% from {1} {2}",
+    "zh": "从{1}个{2}中获得{0}%"
+  },
+  "ui.comfortSystem.unique": {
+    "en": "Unique",
+    "zh": "独特"
+  },
+  "ui.common.day": {
+    "en": "day",
+    "zh": "天"
+  },
+  "ui.common.days": {
+    "en": "days",
+    "zh": "天"
+  },
+  "ui.common.encumbered": {
+    "en": "Encumbered",
+    "zh": "超重"
+  },
+  "ui.common.fast": {
+    "en": "Fast",
+    "zh": "轻型"
+  },
+  "ui.common.heavy": {
+    "en": "Heavy",
+    "zh": "重型"
+  },
+  "ui.common.holdButton": {
+    "en": "<size=80%><color=#808080>(Hold)</color></size>",
+    "zh": "<size=80%><color=#808080>（长按）</color></size>"
+  },
+  "ui.common.hour": {
+    "en": "hour",
+    "zh": "小时"
+  },
+  "ui.common.hours": {
+    "en": "hours",
+    "zh": "小时"
+  },
+  "ui.common.inventory": {
+    "en": "Inventory",
+    "zh": "物品栏"
+  },
+  "ui.common.minute": {
+    "en": "minute",
+    "zh": "分"
+  },
+  "ui.common.minutes": {
+    "en": "minutes",
+    "zh": "分"
+  },
+  "ui.common.none": {
+    "en": "None",
+    "zh": "无"
+  },
+  "ui.common.normal": {
+    "en": "Normal",
+    "zh": "中型"
+  },
+  "ui.common.orButton": {
+    "en": "<size=80%>or</size>",
+    "zh": "<size=80%>或</size>"
+  },
+  "ui.common.plusButton": {
+    "en": "<size=80%>+</size>",
+    "zh": "<size=80%>+</size>"
+  },
+  "ui.common.refine": {
+    "en": "Refine",
+    "zh": "精炼"
+  },
+  "ui.common.removeXQuestion": {
+    "en": "Remove {0}?",
+    "zh": "删除 {0}？"
+  },
+  "ui.common.second": {
+    "en": "second",
+    "zh": "秒"
+  },
+  "ui.common.seconds": {
+    "en": "seconds",
+    "zh": "秒"
+  },
+  "ui.common.sneak": {
+    "en": "Sneak",
+    "zh": "潜行"
+  },
+  "ui.common.use": {
+    "en": "Use",
+    "zh": "使用"
+  },
+  "ui.control.configs.activitiesLog": {
+    "en": "Activity Log",
+    "zh": "活动日志"
+  },
+  "ui.control.configs.attack": {
+    "en": "Attack",
+    "zh": "攻击"
+  },
+  "ui.control.configs.chargedAttack": {
+    "en": "Charged Attack",
+    "zh": "蓄力攻击"
+  },
+  "ui.control.configs.climb": {
+    "en": "Climb",
+    "zh": "攀爬"
+  },
+  "ui.control.configs.climbFaster": {
+    "en": "Quick Climb",
+    "zh": "快速攀爬"
+  },
+  "ui.control.configs.climbLetGo": {
+    "en": "Drop",
+    "zh": "下落"
+  },
+  "ui.control.configs.climbUp": {
+    "en": "Climb Up",
+    "zh": "向上攀爬"
+  },
+  "ui.control.configs.eat": {
+    "en": "Eat Food",
+    "zh": "吃下食物"
+  },
+  "ui.control.configs.gesture": {
+    "en": "Gesture Wheel",
+    "zh": "姿势轮盘"
+  },
+  "ui.control.configs.move": {
+    "en": "Move",
+    "zh": "移动"
+  },
+  "ui.control.configs.moveToCursor": {
+    "en": "Move to Cursor",
+    "zh": "移至光标"
+  },
+  "ui.control.configs.parry": {
+    "en": "Parry",
+    "zh": "招架"
+  },
+  "ui.control.configs.run": {
+    "en": "Sprint",
+    "zh": "冲刺"
+  },
+  "ui.control.configs.shield": {
+    "en": "Ready Shield",
+    "zh": "举盾"
+  },
+  "ui.control.configs.shoulderBarge": {
+    "en": "Shoulder Barge",
+    "zh": "肩撞"
+  },
+  "ui.control.configs.sidle": {
+    "en": "Sidle",
+    "zh": "侧身移动"
+  },
+  "ui.controlRemapping.quickItem": {
+    "en": "Quick Item",
+    "zh": "快捷物品"
+  },
+  "ui.gesturesScreen.comeAtMe": {
+    "en": "Come At Me",
+    "zh": "放马过来"
+  },
+  "ui.gesturesScreen.comeHere": {
+    "en": "Come Here",
+    "zh": "前往这里"
+  },
+  "ui.gesturesScreen.fisticuffs": {
+    "en": "Fisticuffs",
+    "zh": "乱拳"
+  },
+  "ui.gesturesScreen.flex": {
+    "en": "Flex",
+    "zh": "展示"
+  },
+  "ui.gesturesScreen.gladiatorBow": {
+    "en": "Gladiator Bow",
+    "zh": "角斗士鞠躬"
+  },
+  "ui.gesturesScreen.kingkong": {
+    "en": "Bestial Power",
+    "zh": "凶残之力"
+  },
+  "ui.gesturesScreen.laugh": {
+    "en": "Laugh",
+    "zh": "大笑"
+  },
+  "ui.gesturesScreen.paper": {
+    "en": "Paper",
+    "zh": "布"
+  },
+  "ui.gesturesScreen.pee": {
+    "en": "Pee",
+    "zh": "撒尿"
+  },
+  "ui.gesturesScreen.pushups": {
+    "en": "Push-Ups",
+    "zh": "俯卧撑"
+  },
+  "ui.gesturesScreen.riverDance": {
+    "en": "Dance",
+    "zh": "跳舞"
+  },
+  "ui.gesturesScreen.rock": {
+    "en": "Rock",
+    "zh": "石头"
+  },
+  "ui.gesturesScreen.saluteGesture": {
+    "en": "Salute",
+    "zh": "致意"
+  },
+  "ui.gesturesScreen.scissors": {
+    "en": "Scissors",
+    "zh": "剪刀"
+  },
+  "ui.gesturesScreen.shrug": {
+    "en": "Shrug",
+    "zh": "耸肩"
+  },
+  "ui.gesturesScreen.slowClap": {
+    "en": "Slow Clap",
+    "zh": "慢速鼓掌"
+  },
+  "ui.gesturesScreen.startled": {
+    "en": "Startled",
+    "zh": "惊愕"
+  },
+  "ui.gesturesScreen.victory": {
+    "en": "Victory",
+    "zh": "胜利"
+  },
+  "ui.gesturesScreen.wave": {
+    "en": "Wave",
+    "zh": "挥手"
+  },
+  "ui.greatBeak.Interact": {
+    "en": "Hail the Great Beak",
+    "zh": "巨喙万岁"
+  },
+  "ui.hints.housing.copper": {
+    "en": "Copper",
+    "zh": "铜币"
+  },
+  "ui.hints.housing.entranceCanBuyTextTemplate": {
+    "en": "<color=#F2E6BD>{0}</color> is available for <color=#F2E6BD>{1}</color>.",
+    "zh": "<color=#F2E6BD>{0}</color>出售中，价格为<color=#F2E6BD>{1}</color>。"
+  },
+  "ui.hints.housing.entranceCantEnterTextTemplate": {
+    "en": "This house is privately owned and you are not allowed to enter.",
+    "zh": "此房屋属私人拥有，你不能进入。"
+  },
+  "ui.hints.housing.entranceGuestTextTemplate": {
+    "en": "Press [interact] to enter this house as a guest.",
+    "zh": "按[interact]键以客人身份进入此房屋。"
+  },
+  "ui.hints.housing.entranceOwnerTextTemplate": {
+    "en": "Press [interact] to enter your house.",
+    "zh": "按[interact]键进入你的房屋。"
+  },
+  "ui.hints.housing.gold": {
+    "en": "Gold",
+    "zh": "黄金"
+  },
+  "ui.hints.housing.signpostBuyTextTemplate": {
+    "en": "<color=#F2E6BD>{0}</color> is available for <color=#F2E6BD>{1}</color>. Press [interact] to buy it.",
+    "zh": "<color=#F2E6BD>{0}</color>出售中，价格为<color=#F2E6BD>{1}</color>。按[interact]键以购买。"
+  },
+  "ui.hints.housing.signpostGuestTextTemplate": {
+    "en": "You are a guest of this house.",
+    "zh": "你是这座房屋的客人。"
+  },
+  "ui.hints.housing.signpostManageTextTemplate": {
+    "en": "Press [interact] to manage your house.",
+    "zh": "按[interact]键管理你的房屋。"
+  },
+  "ui.hints.housing.silver": {
+    "en": "Silver",
+    "zh": "白银"
+  },
+  "ui.hints.inLineHints.DigSpotNoTool": {
+    "en": "Needs <color=#F2E6BD>Shovel</color>",
+    "zh": "需要<color=#F2E6BD>铲</color>"
+  },
+  "ui.hints.inLineHints.DigSpotToolBroken": {
+    "en": "Repair <color=#F2E6BD>Shovel</color>",
+    "zh": "修理<color=#F2E6BD>铲</color>"
+  },
+  "ui.hints.inLineHints.DigSpotToolHint": {
+    "en": "Dig",
+    "zh": "挖掘"
+  },
+  "ui.hints.inLineHints.DynamicCooperOreDepleted": {
+    "en": "Depleted",
+    "zh": "已耗尽"
+  },
+  "ui.hints.inLineHints.DynamicCooperOreToolBroken": {
+    "en": "Repair <color=#F2E6BD>Pickaxe</color>",
+    "zh": "修理<color=#F2E6BD>镐</color>"
+  },
+  "ui.hints.inLineHints.DynamicCooperOreToolHint": {
+    "en": "Mine",
+    "zh": "采矿"
+  },
+  "ui.hints.inLineHints.DynamicCooperOrenoTool": {
+    "en": "Needs <color=#F2E6BD>Pickaxe</color>",
+    "zh": "需要<color=#F2E6BD>镐</color>"
+  },
+  "ui.hints.inLineHints.DynamicTreeNoTool": {
+    "en": "Needs <color=#F2E6BD>Axe</color>",
+    "zh": "需要<color=#F2E6BD>斧</color>"
+  },
+  "ui.hints.inLineHints.DynamicTreeToolBroken": {
+    "en": "Repair <color=#F2E6BD>Axe</color>",
+    "zh": "修理<color=#F2E6BD>斧</color>"
+  },
+  "ui.hints.inLineHints.DynamicTreeToolHint": {
+    "en": "Cut",
+    "zh": "砍伐"
+  },
+  "ui.hints.inLineHints.FishingNoTool": {
+    "en": "Needs <color=#F2E6BD>Fishing Rod</color>",
+    "zh": "需要<color=#F2E6BD>钓竿</color>"
+  },
+  "ui.hints.inLineHints.FishingToolBroken": {
+    "en": "Repair <color=#F2E6BD>Fishing Rod</color>",
+    "zh": "修理<color=#F2E6BD>钓竿</color>"
+  },
+  "ui.hints.inLineHints.FishingToolHint": {
+    "en": "Fish",
+    "zh": "钓鱼"
+  },
+  "ui.hints.inLineHints.WatercanNoTool": {
+    "en": "Needs <color=#F2E6BD>Watering Can</color>",
+    "zh": "需要<color=#F2E6BD>浇水壶</color>"
+  },
+  "ui.hints.inLineHints.WatercanToolBroken": {
+    "en": "Repair <color=#F2E6BD>Watering Can</color>",
+    "zh": "修理<color=#F2E6BD>浇水壶</color>"
+  },
+  "ui.hints.inLineHints.WhispershortChannel": {
+    "en": "Channel",
+    "zh": "引导"
+  },
+  "ui.hints.inLineHints.WhispershortEnemiesNearby": {
+    "en": "Enemies Nearby",
+    "zh": "附近有敌人"
+  },
+  "ui.hints.inLineHints.WhispershortInteraction": {
+    "en": "Activate",
+    "zh": "激活"
+  },
+  "ui.hints.inLineHints.playerInteractionHint": {
+    "en": "Interact",
+    "zh": "互动"
+  },
+  "ui.hints.inLineHints.shortHarvest": {
+    "en": "Harvest",
+    "zh": "收获"
+  },
+  "ui.hints.inLineHints.shortHoldGrab": {
+    "en": "(Hold) Grab",
+    "zh": "（长按）抓取"
+  },
+  "ui.hints.inLineHints.shortInteract": {
+    "en": "Interact",
+    "zh": "互动"
+  },
+  "ui.hints.inLineHints.shortPlant": {
+    "en": "Plant",
+    "zh": "种植"
+  },
+  "ui.hints.inLineHints.shortRead": {
+    "en": "Read",
+    "zh": "阅读"
+  },
+  "ui.hints.inLineHints.shortTill": {
+    "en": "Till",
+    "zh": "耕种"
+  },
+  "ui.hints.inLineHints.shortWater": {
+    "en": "Water",
+    "zh": "浇水"
+  },
+  "ui.hints.inLineHints.shorthdestroyCreep": {
+    "en": "Use Dire Nettle Spores",
+    "zh": "使用恐怖荨麻孢子"
+  },
+  "ui.hints.inLineHints.shorthintCaptainsHelmet": {
+    "en": "Captain's Helmet",
+    "zh": "船长头盔"
+  },
+  "ui.hints.inLineHints.shorthintClericsHelmet": {
+    "en": "Cleric's Helmet",
+    "zh": "教士头盔"
+  },
+  "ui.hints.inLineHints.shorthintCraft": {
+    "en": "Craft",
+    "zh": "制作"
+  },
+  "ui.hints.inLineHints.shorthintEnter": {
+    "en": "Enter",
+    "zh": "进入"
+  },
+  "ui.hints.inLineHints.shorthintExamine": {
+    "en": "Examine",
+    "zh": "检查"
+  },
+  "ui.hints.inLineHints.shorthintHoldMove": {
+    "en": "(Hold) Move",
+    "zh": "（长按）移动"
+  },
+  "ui.hints.inLineHints.shorthintKick": {
+    "en": "Kick",
+    "zh": "踢"
+  },
+  "ui.hints.inLineHints.shorthintListen": {
+    "en": "Listen",
+    "zh": "聆听"
+  },
+  "ui.hints.inLineHints.shorthintMakeOffering": {
+    "en": "Make an Offering",
+    "zh": "献祭"
+  },
+  "ui.hints.inLineHints.shorthintPet": {
+    "en": "Pet",
+    "zh": "抚摸"
+  },
+  "ui.hints.inLineHints.shorthintPlagueHelmet": {
+    "en": "Plague Helmet",
+    "zh": "瘟疫头盔"
+  },
+  "ui.hints.inLineHints.shorthintPull": {
+    "en": "Pull",
+    "zh": "拉"
+  },
+  "ui.hints.inLineHints.shorthintRemoveChains": {
+    "en": "Remove Chains",
+    "zh": "解除镣铐"
+  },
+  "ui.hints.inLineHints.shorthintResetPlagueLevel": {
+    "en": "Reset Plague Level",
+    "zh": "重置瘟疫等级"
+  },
+  "ui.hints.inLineHints.shorthintTouchBloom": {
+    "en": "Touch Iona's Bloom",
+    "zh": "触摸艾欧娜之花"
+  },
+  "ui.hints.inLineHints.shorthintUse": {
+    "en": "Use",
+    "zh": "使用"
+  },
+  "ui.hints.interactive.hintPetCat": {
+    "en": "Press [interact] to <color=#F2E6BD>pet cat</color>.",
+    "zh": "按[interact]键<color=#F2E6BD>抚摸猫</color>。"
+  },
+  "ui.hints.interactive.hintPetDog": {
+    "en": "Press [interact] to <color=#F2E6BD>pet dog</color>.",
+    "zh": "按[interact]键<color=#F2E6BD>抚摸狗</color>。"
+  },
+  "ui.hints.interactive.hintPetSheep": {
+    "en": "Press [interact] to <color=#F2E6BD>pet sheep</color>.",
+    "zh": "按[interact]来<color=#F2E6BD>绵羊</color>。"
+  },
+  "ui.hints.systems.fishingInteractingHint": {
+    "en": "Press [interact] when a fish bites, to reel it in.",
+    "zh": "当鱼咬饵时，按[interact]来收线。"
+  },
+  "ui.hints.worlds.isolaSacra.mountainPass.mountainPassA.cerimChamberStatueInteractable": {
+    "en": "Press [interact] to examine the statue",
+    "zh": "按[interact]查看雕像"
+  },
+  "ui.hints.worlds.isolaSacra.outskirts.potionSellerCave.ionasBloomInteractable": {
+    "en": "Press [interact] to touch Iona's Bloom",
+    "zh": "按[interact]触摸艾欧娜之花"
+  },
+  "ui.keys.enter": {
+    "en": "Enter",
+    "zh": "Enter"
+  },
+  "ui.mainMenu.pathTier1": {
+    "en": "Path of the Torn",
+    "zh": "变异者之路"
+  },
+  "ui.mainMenu.pathTier2": {
+    "en": "Path of the Chosen",
+    "zh": "天选者之路"
+  },
+  "ui.mainMenu.pathTier3": {
+    "en": "Path of the Unspoken",
+    "zh": "不言者之路"
+  },
+  "ui.map.pestilenceCreature": {
+    "en": "Pestilence Creature",
+    "zh": "灾疠生物"
+  },
+  "ui.perfectGather.hint": {
+    "en": "Press [interact] at the right moment for a perfect hit.",
+    "zh": "在恰当时机按下[interact]即可触发完美命中。"
+  },
+  "ui.realmDiary.activityActivatedEvent": {
+    "en": "{0} activated by {1}",
+    "zh": "{0}已被{1}激活"
+  },
+  "ui.realmDiary.activityCompleteEvent": {
+    "en": "{0} completed by {1}",
+    "zh": "{1}完成了{0}"
+  },
+  "ui.realmDiary.areaDiscoveredEvent": {
+    "en": "{0} discovered {1}",
+    "zh": "{0}发现了{1}"
+  },
+  "ui.realmDiary.bountyCompleteEvent": {
+    "en": "{0} has completed bounty {1}",
+    "zh": "{0}已完成悬赏{1}"
+  },
+  "ui.realmDiary.builderProjectCompleteEvent": {
+    "en": "{0} completed",
+    "zh": "{0}已完成"
+  },
+  "ui.realmDiary.chestLootedEvent": {
+    "en": "Chest looted by {0}",
+    "zh": "{0}搜刮了宝箱"
+  },
+  "ui.realmDiary.cinematicStartedEvent": {
+    "en": "{0} started {1} cinematic",
+    "zh": "{0}进入了{1}过场动画"
+  },
+  "ui.realmDiary.crucibleRunStartedEvent": {
+    "en": "The Crucible has been started",
+    "zh": "塞利姆试炼已开始"
+  },
+  "ui.realmDiary.crucibleRunSucceededEvent": {
+    "en": "The Crucible has been completed",
+    "zh": "塞利姆试炼已完成"
+  },
+  "ui.realmDiary.dayCount": {
+    "en": "Day {0}",
+    "zh": "第{0}天"
+  },
+  "ui.realmDiary.difficultyChangedEvent": {
+    "en": "Difficulty changed to {0}",
+    "zh": "难度已更改为{0}"
+  },
+  "ui.realmDiary.duelDrawEvent": {
+    "en": "Duel ended in a draw",
+    "zh": "决斗以平局告终"
+  },
+  "ui.realmDiary.duelTeamWonEvent": {
+    "en": "{0} and {1} won a duel",
+    "zh": "{0}和{1}赢得了一场决斗"
+  },
+  "ui.realmDiary.duelWonEvent": {
+    "en": "{0} has won a duel",
+    "zh": "{0}已赢得一场决斗"
+  },
+  "ui.realmDiary.enemyKillEvent": {
+    "en": "{0} killed {1}",
+    "zh": "{0}击杀了{1}"
+  },
+  "ui.realmDiary.experienceEvent": {
+    "en": "{0} is now level {1}",
+    "zh": "{0}现在是{1}级"
+  },
+  "ui.realmDiary.femaleBossKillEvent": {
+    "en": "{0} defeated {1}",
+    "zh": "{0}击败了{1}"
+  },
+  "ui.realmDiary.housePurchasedEvent": {
+    "en": "{0} was purchased by {1}",
+    "zh": "{0}已被{1}买下"
+  },
+  "ui.realmDiary.itemPickupEvent": {
+    "en": "{0} has acquired {1}",
+    "zh": "{0}获取了{1}"
+  },
+  "ui.realmDiary.largeChestLootedEvent": {
+    "en": "{0} looted a large chest",
+    "zh": "{0}已拾取大型宝箱"
+  },
+  "ui.realmDiary.maleBossKillEvent": {
+    "en": "{0} defeated {1}",
+    "zh": "{0}击败了{1}"
+  },
+  "ui.realmDiary.mediumChestLootedEvent": {
+    "en": "{0} looted a medium chest",
+    "zh": "{0}已拾取中型宝箱"
+  },
+  "ui.realmDiary.playerDeathEvent": {
+    "en": "{0} has been killed by {1}",
+    "zh": "{0}已被{1}击杀"
+  },
+  "ui.realmDiary.playerDeathsEvent": {
+    "en": "{0} has died {1} times",
+    "zh": "{0}已死亡{1}次"
+  },
+  "ui.realmDiary.playerDrownedEvent": {
+    "en": "{0} drowned",
+    "zh": "{0} 溺水身亡"
+  },
+  "ui.realmDiary.playerFellEvent": {
+    "en": "{0} fell to their death",
+    "zh": "{0}摔死了"
+  },
+  "ui.realmDiary.playerLoginEvent": {
+    "en": "{0} logged in",
+    "zh": "{0}已登录"
+  },
+  "ui.realmDiary.playerLogoutEvent": {
+    "en": "{0} logged out",
+    "zh": "{0}已登出"
+  },
+  "ui.realmDiary.playerUnknownDeathEvent": {
+    "en": "{0} died",
+    "zh": "{0}已死亡"
+  },
+  "ui.realmDiary.pluralBossKillEvent": {
+    "en": "{0} defeated {1}",
+    "zh": "{0}击败了{1}"
+  },
+  "ui.realmDiary.questCompleteEvent": {
+    "en": "{0} has completed the {1} quest",
+    "zh": "{0}已完成{1}任务"
+  },
+  "ui.realmDiary.questStartEvent": {
+    "en": "{0} has started the {1} quest",
+    "zh": "{0}已开始{1}任务"
+  },
+  "ui.realmDiary.resourceGatheringEvent": {
+    "en": "{0} gathered {1} {2} {3} {4} {5} {6}",
+    "zh": "{0}收集了{1}{2}{3}{4}{5}{6}"
+  },
+  "ui.realmDiary.scribeResearchEvent": {
+    "en": "{0} researched {1}",
+    "zh": "{0}研究了{1}"
+  },
+  "ui.realmDiary.smallChestLootedEvent": {
+    "en": "{0} looted a small chest",
+    "zh": "{0}已拾取小型宝箱"
+  },
+  "ui.realmDiary.specialChestLootedEvent": {
+    "en": "{0} looted a special chest",
+    "zh": "{0}已拾取特殊宝箱"
+  },
+  "ui.realmDiary.specialShinyLootedEvent": {
+    "en": "{0} looted a <color=#FFD61A>rare shiny</color>",
+    "zh": "{0}已拾取<color=#FFD61A>稀有闪耀</color>"
+  },
+  "ui.realmDiary.whisperUpgradeEvent": {
+    "en": "{0} whisper evoked by {1}",
+    "zh": "{1}激活了低语{0}"
+  },
+  "ui.researchRecipes.research": {
+    "en": "Research",
+    "zh": "研究"
+  },
+  "ui.stats.armor": {
+    "en": "Armor",
+    "zh": "护甲"
+  },
+  "ui.stats.bodyarmor": {
+    "en": "Body Armor",
+    "zh": "铠甲"
+  },
+  "ui.stats.dexterity": {
+    "en": "Dexterity",
+    "zh": "敏捷"
+  },
+  "ui.stats.elementalDamage": {
+    "en": "Elemental Damage",
+    "zh": "元素伤害"
+  },
+  "ui.stats.equipLoad": {
+    "en": "Equip Load",
+    "zh": "装备负重"
+  },
+  "ui.stats.experienceGain": {
+    "en": "Experience Gain",
+    "zh": "经验值获得"
+  },
+  "ui.stats.faith": {
+    "en": "Faith",
+    "zh": "信仰"
+  },
+  "ui.stats.fireDamage": {
+    "en": "Fire Damage",
+    "zh": "火焰伤害"
+  },
+  "ui.stats.fireResistance": {
+    "en": "Fire Resistance",
+    "zh": "火焰抗性"
+  },
+  "ui.stats.focus": {
+    "en": "Focus",
+    "zh": "专注"
+  },
+  "ui.stats.focusPoints": {
+    "en": "Focus Points",
+    "zh": "专注点"
+  },
+  "ui.stats.focusRegen": {
+    "en": "Focus Regeneration",
+    "zh": "专注恢复"
+  },
+  "ui.stats.health": {
+    "en": "Health",
+    "zh": "生命值"
+  },
+  "ui.stats.healthRegen": {
+    "en": "Health Regeneration",
+    "zh": "生命值恢复"
+  },
+  "ui.stats.hitPoints": {
+    "en": "Hit Points",
+    "zh": "生命值"
+  },
+  "ui.stats.iceDamage": {
+    "en": "Ice Damage",
+    "zh": "寒冷伤害"
+  },
+  "ui.stats.iceResistance": {
+    "en": "Ice Resistance",
+    "zh": "寒冷抗性"
+  },
+  "ui.stats.inteligence": {
+    "en": "Intelligence",
+    "zh": "智力"
+  },
+  "ui.stats.lightingDamage": {
+    "en": "Lightning Damage",
+    "zh": "闪电伤害"
+  },
+  "ui.stats.lightingResistence": {
+    "en": "Lightning Resistance",
+    "zh": "闪电抗性"
+  },
+  "ui.stats.physicalDamage": {
+    "en": "Physical Damage",
+    "zh": "物理伤害"
+  },
+  "ui.stats.plagueDamage": {
+    "en": "Plague Damage",
+    "zh": "瘟疫伤害"
+  },
+  "ui.stats.plagueResistence": {
+    "en": "Plague Resistance",
+    "zh": "瘟疫抗性"
+  },
+  "ui.stats.stamina": {
+    "en": "Stamina",
+    "zh": "体力"
+  },
+  "ui.stats.staminaPoints": {
+    "en": "Stamina Points",
+    "zh": "体力点"
+  },
+  "ui.stats.staminaRegen": {
+    "en": "Stamina Regen",
+    "zh": "体力恢复"
+  },
+  "ui.stats.strengh": {
+    "en": "Strength",
+    "zh": "力量"
+  },
+  "ui.stats.weight": {
+    "en": "Weight",
+    "zh": "重量"
+  },
+  "ui.vendors.caroline": {
+    "en": "Caroline",
+    "zh": "卡罗琳"
+  },
+  "ui.vendors.danos": {
+    "en": "Maker Danos",
+    "zh": "匠人达诺斯"
+  },
+  "ui.vendors.filmore": {
+    "en": "Filmore",
+    "zh": "菲尔莫"
+  },
+  "ui.vendors.finley": {
+    "en": "Finley",
+    "zh": "芬利"
+  },
+  "ui.vendors.gordon": {
+    "en": "Gordon",
+    "zh": "戈登"
+  },
+  "ui.vendors.grinnich": {
+    "en": "Grinnich",
+    "zh": "格林尼奇"
+  },
+  "ui.vendors.markos": {
+    "en": "Markos",
+    "zh": "马科斯"
+  },
+  "ui.vendors.miraandmeri": {
+    "en": "Mira and Meri",
+    "zh": "米拉和梅丽"
+  },
+  "ui.vendors.whittacker": {
+    "en": "Whittacker",
+    "zh": "惠特克"
+  },
+  "ui.vendors.willem": {
+    "en": "Willem",
+    "zh": "威廉"
+  }
+}
